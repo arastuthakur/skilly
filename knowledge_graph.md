@@ -3,11 +3,11 @@
 > Structural and semantic topology extracted deterministically via AST and import graphs.
 
 ## Graph Metrics
-- **Total Entities (Nodes)**: `237`
-- **Total Relationships (Edges)**: `727`
+- **Total Entities (Nodes)**: `238`
+- **Total Relationships (Edges)**: `730`
 - **Architectural Clusters**: `5`
 - **Circular Dependency Cycles**: `0`
-- **Graph Density**: `0.013` | **Avg Fan-In/Out**: `3.07 / 3.07`
+- **Graph Density**: `0.01294` | **Avg Fan-In/Out**: `3.07 / 3.07`
 
 **No circular dependency cycles detected.** Codebase dependency graph is acyclic.
 
@@ -16,12 +16,12 @@
 
 ## Architectural Clusters & Subdomains
 
-### Skilly_core Domain (`222` components)
-- **Key Components**: `AIInjector.build_directive`, `test_analyzer_write_artifacts_respects_no_inject`, `ProjectAnalyzer._detect_frameworks`, `test_file_size_guard`, `skilly_core/cli.py`, `test_python_relative_and_package_imports`, `GraphMarkdownGenerator.generate`, `test_symbol_resolution_eliminates_builtin_noise`, `threading`, `test_incremental_cache_hits_and_invalidation`
-- _...and 212 more components_
+### Skilly_core Domain (`223` components)
+- **Key Components**: `test_python_relative_and_package_imports`, `test_framework_detection_no_false_positives`, `hashlib`, `skilly_core/__init__.py`, `HTMLVisualizer`, `test_version_is_2_0_0`, `SkillyConfig.from_dict`, `tests/test_v2_features.py`, `sys`, `_snapshot_mtimes`
+- _...and 213 more components_
 
 ### Bin Domain (`6` components)
-- **Key Components**: `path`, `bin/skilly-node.js`, `fs`, `child_process`, `skilly-node_js`, `skilly_ps1`
+- **Key Components**: `fs`, `bin/skilly-node.js`, `child_process`, `path`, `skilly-node_js`, `skilly_ps1`
 
 ### Root Domain (`6` components)
 - **Key Components**: `setuptools`, `setup.py`, `install.sh`, `start`, `test`, `skilly`
@@ -88,28 +88,28 @@ graph TD
 
 | Rank | Symbol / Module | Type | PageRank | Betweenness | In-Degree | Out-Degree | Impact / Blast Radius |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| #1 | `GraphNode` | `data_model` | `0.0319` | `0.0007` | `38` | `1` | Critical Choke Point |
-| #2 | `GraphNode.to_dict` | `function` | `0.0297` | `0.0000` | `2` | `0` | High Importance |
-| #3 | `Skill` | `data_model` | `0.0270` | `0.0007` | `32` | `1` | Critical Choke Point |
-| #4 | `Skill.to_dict` | `function` | `0.0255` | `0.0000` | `2` | `0` | High Importance |
-| #5 | `GraphEdge` | `data_model` | `0.0240` | `0.0007` | `25` | `1` | Critical Choke Point |
-| #6 | `GraphEdge.to_dict` | `function` | `0.0230` | `0.0000` | `2` | `0` | High Importance |
-| #7 | `ProjectAnalyzer.analyze` | `function` | `0.0175` | `0.0166` | `20` | `19` | Critical Choke Point |
-| #8 | `ManifestExtractor._rel` | `function` | `0.0173` | `0.0000` | `23` | `0` | Critical Choke Point |
-| #9 | `ProjectAnalyzer` | `class` | `0.0165` | `0.0038` | `20` | `8` | Critical Choke Point |
+| #1 | `GraphNode` | `data_model` | `0.0316` | `0.0007` | `38` | `1` | Critical Choke Point |
+| #2 | `GraphNode.to_dict` | `function` | `0.0294` | `0.0000` | `2` | `0` | High Importance |
+| #3 | `Skill` | `data_model` | `0.0266` | `0.0007` | `32` | `1` | Critical Choke Point |
+| #4 | `Skill.to_dict` | `function` | `0.0252` | `0.0000` | `2` | `0` | High Importance |
+| #5 | `GraphEdge` | `data_model` | `0.0237` | `0.0007` | `25` | `1` | Critical Choke Point |
+| #6 | `GraphEdge.to_dict` | `function` | `0.0227` | `0.0000` | `2` | `0` | High Importance |
+| #7 | `ProjectAnalyzer.analyze` | `function` | `0.0174` | `0.0166` | `20` | `19` | Critical Choke Point |
+| #8 | `ManifestExtractor._rel` | `function` | `0.0172` | `0.0000` | `23` | `0` | Critical Choke Point |
+| #9 | `ProjectAnalyzer` | `class` | `0.0164` | `0.0037` | `20` | `8` | Critical Choke Point |
 | #10 | `ProjectAnalyzer.scan_files` | `function` | `0.0092` | `0.0000` | `6` | `2` | Critical Choke Point |
-| #11 | `models.py` | `file` | `0.0083` | `0.0034` | `19` | `19` | Critical Choke Point |
+| #11 | `models.py` | `file` | `0.0082` | `0.0034` | `19` | `19` | Critical Choke Point |
 | #12 | `SkillyConfig.from_dict` | `function` | `0.0082` | `0.0000` | `3` | `0` | High Importance |
-| #13 | `main` | `function` | `0.0082` | `0.0000` | `4` | `8` | Critical Choke Point |
-| #14 | `ProjectAnalyzer._load_gitignore` | `function` | `0.0080` | `0.0000` | `3` | `0` | High Importance |
-| #15 | `ProjectAnalyzer._is_ignored` | `function` | `0.0080` | `0.0000` | `3` | `0` | High Importance |
+| #13 | `main` | `function` | `0.0081` | `0.0000` | `4` | `8` | Critical Choke Point |
+| #14 | `ProjectAnalyzer._load_gitignore` | `function` | `0.0079` | `0.0000` | `3` | `0` | High Importance |
+| #15 | `ProjectAnalyzer._is_ignored` | `function` | `0.0079` | `0.0000` | `3` | `0` | High Importance |
 
 ## Relationship Types Distribution
 
 | Relationship Type | Count | Description |
 | :--- | :--- | :--- |
-| `calls` | `294` | Inter-component connection |
-| `exposes` | `254` | Inter-component connection |
+| `calls` | `296` | Inter-component connection |
+| `exposes` | `255` | Inter-component connection |
 | `imports` | `162` | Inter-component connection |
 | `inherits` | `12` | Inter-component connection |
 | `depends_on` | `5` | Inter-component connection |

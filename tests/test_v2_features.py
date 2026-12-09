@@ -172,3 +172,22 @@ def test_skills_json_and_cli_init_diff_and_doc_gate(tmp_path: Path, capsys):
     assert summary_data["version"] == "2.0.0"
     assert summary_data["diff"]["skills_delta"] == 1
     assert "skill:mod.py:c" in summary_data["diff"]["skills_added"]
+
+
+def test_universal_polyglot_regex_fallback_without_treesitter(monkeypatch):
+    import skilly_core.extractors.universal_engine as ue
+
+    monkeypatch.setattr(ue, "HAVE_TSLP", False)
+    fixture_dir = Path(__file__).parent / "fixtures" / "sample_polyglot_app"
+    extractor = ue.UniversalPolyglotExtractor(fixture_dir)
+    files = list(fixture_dir.glob("*.*"))
+    skills, nodes, edges = extractor.extract(files)
+
+    skill_names = [s.name for s in skills]
+    assert "Point3D" in skill_names
+    assert "calculate_distance" in skill_names
+    assert "PriceCalculator" in skill_names
+    assert "calculate_discount" in skill_names
+    assert "TokenVault" in skill_names
+    assert "deposit" in skill_names
+    assert any("catalog/items" in name for name in skill_names)

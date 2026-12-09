@@ -18,7 +18,7 @@ generator: "skilly (deterministic LLM-free AST analyzer)"
 | **Primary Languages** | PowerShell (2 files), Shell (1 file), HTML (1 file), Python (33 files), JavaScript (1 file) |
 | **Frameworks / Tooling** | Docker, Pytest |
 | **Total Skills Cataloged** | `61` |
-| **Knowledge Graph Entities** | `237 nodes, 727 edges` |
+| **Knowledge Graph Entities** | `238 nodes, 730 edges` |
 | **Runnable Commands & Workflows** | `12` |
 | **API Endpoints** | `0` |
 | **Domain Services & Models** | `46` |
@@ -525,21 +525,21 @@ The following components exhibit the highest architectural centrality (PageRank 
 
 | Rank | Component / Symbol | Type | Centrality Score | Inbound Deps | Outbound Calls | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| #1 | **`GraphNode`** | `data_model` | `0.03187897183327758` | `38` | `1` | Class GraphNode (base) |
-| #2 | **`GraphNode.to_dict`** | `function` | `0.02965040408057083` | `2` | `0` | Function GraphNode.to_dict |
-| #3 | **`Skill`** | `data_model` | `0.02695568665880771` | `32` | `1` | Class Skill (base) |
-| #4 | **`Skill.to_dict`** | `function` | `0.0254650407480074` | `2` | `0` | Function Skill.to_dict |
-| #5 | **`GraphEdge`** | `data_model` | `0.023996628743286102` | `25` | `1` | Class GraphEdge (base) |
-| #6 | **`GraphEdge.to_dict`** | `function` | `0.022950508854699313` | `2` | `0` | Function GraphEdge.to_dict |
-| #7 | **`ProjectAnalyzer.analyze`** | `function` | `0.017510838861906984` | `20` | `19` | Runs all extractors and graph algorithms to produce ProjectAnalysisResult. |
-| #8 | **`ManifestExtractor._rel`** | `function` | `0.017268212315553914` | `23` | `0` | Function ManifestExtractor._rel |
-| #9 | **`ProjectAnalyzer`** | `class` | `0.01646399607195583` | `20` | `8` | Orchestrates whole-project capability extraction and knowledge graph synthesis. |
-| #10 | **`ProjectAnalyzer.scan_files`** | `function` | `0.009215675080017643` | `6` | `2` | Walks the directory and collects all relevant source and manifest files. |
-| #11 | **`models.py`** | `file` | `0.00825985416045711` | `19` | `19` | Python source file models.py |
-| #12 | **`SkillyConfig.from_dict`** | `function` | `0.008242748309715896` | `3` | `0` | Function SkillyConfig.from_dict |
-| #13 | **`main`** | `function` | `0.008189483581220338` | `4` | `8` | Function main |
-| #14 | **`ProjectAnalyzer._load_gitignore`** | `function` | `0.007967061776056697` | `3` | `0` | Function ProjectAnalyzer._load_gitignore |
-| #15 | **`ProjectAnalyzer._is_ignored`** | `function` | `0.007967061776056697` | `3` | `0` | Function ProjectAnalyzer._is_ignored |
+| #1 | **`GraphNode`** | `data_model` | `0.03157747679228528` | `38` | `1` | Class GraphNode (base) |
+| #2 | **`GraphNode.to_dict`** | `function` | `0.0293781634462764` | `2` | `0` | Function GraphNode.to_dict |
+| #3 | **`Skill`** | `data_model` | `0.02664905226219793` | `32` | `1` | Class Skill (base) |
+| #4 | **`Skill.to_dict`** | `function` | `0.025188455484111163` | `2` | `0` | Function Skill.to_dict |
+| #5 | **`GraphEdge`** | `data_model` | `0.023706546446410272` | `25` | `1` | Class GraphEdge (base) |
+| #6 | **`GraphEdge.to_dict`** | `function` | `0.02268817662095209` | `2` | `0` | Function GraphEdge.to_dict |
+| #7 | **`ProjectAnalyzer.analyze`** | `function` | `0.017393767003753988` | `20` | `19` | Runs all extractors and graph algorithms to produce ProjectAnalysisResult. |
+| #8 | **`ManifestExtractor._rel`** | `function` | `0.017163190481313186` | `23` | `0` | Function ManifestExtractor._rel |
+| #9 | **`ProjectAnalyzer`** | `class` | `0.01635468545219789` | `20` | `8` | Orchestrates whole-project capability extraction and knowledge graph synthesis. |
+| #10 | **`ProjectAnalyzer.scan_files`** | `function` | `0.009157167262279681` | `6` | `2` | Walks the directory and collects all relevant source and manifest files. |
+| #11 | **`models.py`** | `file` | `0.008206907512904406` | `19` | `19` | Python source file models.py |
+| #12 | **`SkillyConfig.from_dict`** | `function` | `0.008185914154736709` | `3` | `0` | Function SkillyConfig.from_dict |
+| #13 | **`main`** | `function` | `0.008131811271033768` | `4` | `8` | Function main |
+| #14 | **`ProjectAnalyzer._load_gitignore`** | `function` | `0.00791625066249666` | `3` | `0` | Function ProjectAnalyzer._load_gitignore |
+| #15 | **`ProjectAnalyzer._is_ignored`** | `function` | `0.00791625066249666` | `3` | `0` | Function ProjectAnalyzer._is_ignored |
 
 ---
 *Generated autonomously by **Skilly v2.0.0** (Zero-LLM Architecture Synthesizer) • [PyPI](https://pypi.org/project/skilly-ai/) • [GitHub](https://github.com/arastuthakur/skilly)*

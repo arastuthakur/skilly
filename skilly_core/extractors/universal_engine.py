@@ -368,40 +368,80 @@ class UniversalPolyglotExtractor(BaseExtractor):
         file_node_id: str,
         lang: str,
     ) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]:
-        """Universal regex extractor for any language when tree-sitter is bypassed."""
+        """Universal regex extractor for any language when tree-sitter is unavailable."""
         skills, nodes, edges = [], [], []
         is_test = any(w in path.name.lower() for w in ("test", "spec", "_test"))
+        skip_names = {"if", "while", "for", "switch", "catch", "return", "sizeof", "typeof", "main", "init"}
 
-        # Functions pattern: def foo, fn foo, function foo, func foo, sub foo, void foo(
-        fn_pattern = re.compile(
-            r"(?:(?:public|private|protected|static|async|export|def|fn|func|function|sub)\s+)+([a-zA-Z0-9_]+)\s*\(([^)]*)\)"
+        # Functions pattern:
+        # 1) def/fn/func/function/sub <name>(...)
+        # 2) C/C++/Java/C# typed/modified declarations ending with '{'
+        kw_fn_pattern = re.compile(
+            r"^\s*(?:(?:public|private|protected|static|async|export)\s+)*(?:def|fn|func|function|sub)\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(([^)]*)\)",
+            re.MULTILINE,
         )
-        for match in fn_pattern.finditer(content):
+        typed_fn_pattern = re.compile(
+            r"^\s*(?:(?:public|private|protected|static|async|export|inline|extern|virtual|override|final)\s+)*(?:void|int|double|float|char|bool|long|short|unsigned|signed|size_t|auto|String|string|[A-Z][a-zA-Z0-9_<>\[\]]*)\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(([^)]*)\)[^{;\n]*\{",
+            re.MULTILINE,
+        )
+
+        seen_fns: Set[Tuple[str, int]] = set()
+        for match in list(kw_fn_pattern.finditer(content)) + list(typed_fn_pattern.finditer(content)):
             name = match.group(1)
-            if name.startswith("_") or is_test or name in ("if", "while", "for", "switch", "catch", "return"):
+            if name.startswith("_") or is_test or name in skip_names:
                 continue
             line_no = content[:match.start()].count("\n") + 1
+            if (name, line_no) in seen_fns:
+                continue
+            seen_fns.add((name, line_no))
             fn_id = f"{rel_path}:{name}"
 
-            skills.append(
-                Skill(
-                    id=f"skill:{fn_id}",
-                    name=name,
-                    category=SkillCategory.CORE_FUNCTION,
-                    description=f"{lang.capitalize()} function `{name}` in {path.name}",
-                    location=f"{rel_path}:{line_no}",
-                    signature=f"{name}({match.group(2)[:30]})",
-                    tags=[lang, "function", "regex"],
+            route_info = self._detect_route_in_surroundings(content, line_no)
+            if route_info:
+                method, path_str = route_info
+                skills.append(
+                    Skill(
+                        id=f"api:{method}:{path_str}",
+                        name=f"API: {method} {path_str}",
+                        category=SkillCategory.API_ENDPOINT,
+                        description=f"{method} {path_str} endpoint handler",
+                        location=f"{rel_path}:{line_no}",
+                        signature=f"{method} {path_str}",
+                        example_usage=f"curl -X {method} http://localhost:8080{path_str}",
+                        tags=["api", "route", lang, method.lower()],
+                    )
                 )
-            )
-            nodes.append(
-                GraphNode(id=fn_id, label=name, type=NodeType.FUNCTION, file_path=rel_path, line=line_no)
-            )
-            edges.append(GraphEdge(source=file_node_id, target=fn_id, type=EdgeType.EXPOSES))
+                ep_node = GraphNode(
+                    id=f"endpoint:{method}:{path_str}",
+                    label=f"{method} {path_str}",
+                    type=NodeType.ENDPOINT,
+                    file_path=rel_path,
+                    line=line_no,
+                    description=f"{method} {path_str}",
+                )
+                nodes.append(ep_node)
+                edges.append(GraphEdge(source=file_node_id, target=ep_node.id, type=EdgeType.EXPOSES))
+            else:
+                skills.append(
+                    Skill(
+                        id=f"skill:{fn_id}",
+                        name=name,
+                        category=SkillCategory.CORE_FUNCTION,
+                        description=f"{lang.capitalize()} function `{name}` in {path.name}",
+                        location=f"{rel_path}:{line_no}",
+                        signature=f"{name}({match.group(2).strip()[:30]})",
+                        tags=[lang, "function", "regex"],
+                    )
+                )
+                nodes.append(
+                    GraphNode(id=fn_id, label=name, type=NodeType.FUNCTION, file_path=rel_path, line=line_no)
+                )
+                edges.append(GraphEdge(source=file_node_id, target=fn_id, type=EdgeType.EXPOSES))
 
-        # Classes / Structs / Interfaces pattern
+        # Classes / Structs / Interfaces / Contracts pattern (anchored to line start)
         cls_pattern = re.compile(
-            r"(?:class|struct|interface|trait|enum|record|message)\s+([a-zA-Z0-9_]+)"
+            r"^\s*(?:(?:public|private|protected|abstract|export|final)\s+)*(?:class|struct|interface|trait|enum|record|message|contract)\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+            re.MULTILINE,
         )
         for match in cls_pattern.finditer(content):
             name = match.group(1)

@@ -1,6 +1,6 @@
 ---
 project: "skilly-ai"
-total_skills: 60
+total_skills: 61
 languages: ['PowerShell', 'Shell', 'HTML', 'Python', 'JavaScript']
 frameworks: ['Docker', 'Pytest']
 generator: "skilly (deterministic LLM-free AST analyzer)"
@@ -17,9 +17,9 @@ generator: "skilly (deterministic LLM-free AST analyzer)"
 | **Architecture Health Grade** | `A+` (100/100 - Grade A+ (100/100): Acyclic architecture with high integrity.) |
 | **Primary Languages** | PowerShell (2 files), Shell (1 file), HTML (1 file), Python (33 files), JavaScript (1 file) |
 | **Frameworks / Tooling** | Docker, Pytest |
-| **Total Skills Cataloged** | `60` |
-| **Knowledge Graph Entities** | `236 nodes, 727 edges` |
-| **Runnable Commands & Workflows** | `11` |
+| **Total Skills Cataloged** | `61` |
+| **Knowledge Graph Entities** | `237 nodes, 727 edges` |
+| **Runnable Commands & Workflows** | `12` |
 | **API Endpoints** | `0` |
 | **Domain Services & Models** | `46` |
 
@@ -46,6 +46,7 @@ generator: "skilly (deterministic LLM-free AST analyzer)"
 | **docker compose up** | `Workflow` | Start containerized services defined in docker-compose | `docker-compose.yml` | `docker compose up -d` |
 | **docker build** | `Workflow` | Build Docker container image from Dockerfile | `Dockerfile` | `docker build -t app .` |
 | **npm run test** | `Workflow` | Run npm script 'test': `python -m pytest tests/ -v` | `package.json:scripts.test` | `npm test` |
+| **CI Workflow: Release to GitHub** | `Workflow` | GitHub Actions CI workflow defined in .github/workflows/release.yml | `.github/workflows/release.yml` | `gh workflow run release.yml` |
 | **CI Workflow: Generate Project Skills & Knowledge Graph** | `Workflow` | GitHub Actions CI workflow defined in .github/workflows/skilly.yml | `.github/workflows/skilly.yml` | `gh workflow run skilly.yml` |
 
 ### Command Execution Cheat-Sheet
@@ -79,6 +80,9 @@ docker build -t app .
 
 # Run npm script 'test': `python -m pytest tests/ -v`
 npm test
+
+# GitHub Actions CI workflow defined in .github/workflows/release.yml
+gh workflow run release.yml
 
 # GitHub Actions CI workflow defined in .github/workflows/skilly.yml
 gh workflow run skilly.yml
@@ -521,21 +525,21 @@ The following components exhibit the highest architectural centrality (PageRank 
 
 | Rank | Component / Symbol | Type | Centrality Score | Inbound Deps | Outbound Calls | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| #1 | **`GraphNode`** | `data_model` | `0.031948801817190495` | `38` | `1` | Class GraphNode (base) |
-| #2 | **`GraphNode.to_dict`** | `function` | `0.02971524907922462` | `2` | `0` | Function GraphNode.to_dict |
-| #3 | **`Skill`** | `data_model` | `0.027014737405084196` | `32` | `1` | Class Skill (base) |
-| #4 | **`Skill.to_dict`** | `function` | `0.025520728177626774` | `2` | `0` | Function Skill.to_dict |
-| #5 | **`GraphEdge`** | `data_model` | `0.024049201243857208` | `25` | `1` | Class GraphEdge (base) |
-| #6 | **`GraphEdge.to_dict`** | `function` | `0.023000696656755262` | `2` | `0` | Function GraphEdge.to_dict |
-| #7 | **`ProjectAnalyzer.analyze`** | `function` | `0.017549191636237686` | `20` | `19` | Runs all extractors and graph algorithms to produce ProjectAnalysisResult. |
-| #8 | **`ManifestExtractor._rel`** | `function` | `0.01730605261797436` | `23` | `0` | Function ManifestExtractor._rel |
-| #9 | **`ProjectAnalyzer`** | `class` | `0.016500062861067467` | `20` | `8` | Orchestrates whole-project capability extraction and knowledge graph synthesis. |
-| #10 | **`ProjectAnalyzer.scan_files`** | `function` | `0.009235848907760535` | `6` | `2` | Walks the directory and collects all relevant source and manifest files. |
-| #11 | **`models.py`** | `file` | `0.00827794717722911` | `19` | `19` | Python source file models.py |
-| #12 | **`SkillyConfig.from_dict`** | `function` | `0.008260804222005565` | `3` | `0` | Function SkillyConfig.from_dict |
-| #13 | **`main`** | `function` | `0.008207427408864125` | `4` | `8` | Function main |
-| #14 | **`ProjectAnalyzer._load_gitignore`** | `function` | `0.007984501001979205` | `3` | `0` | Function ProjectAnalyzer._load_gitignore |
-| #15 | **`ProjectAnalyzer._is_ignored`** | `function` | `0.007984501001979205` | `3` | `0` | Function ProjectAnalyzer._is_ignored |
+| #1 | **`GraphNode`** | `data_model` | `0.03187897183327758` | `38` | `1` | Class GraphNode (base) |
+| #2 | **`GraphNode.to_dict`** | `function` | `0.02965040408057083` | `2` | `0` | Function GraphNode.to_dict |
+| #3 | **`Skill`** | `data_model` | `0.02695568665880771` | `32` | `1` | Class Skill (base) |
+| #4 | **`Skill.to_dict`** | `function` | `0.0254650407480074` | `2` | `0` | Function Skill.to_dict |
+| #5 | **`GraphEdge`** | `data_model` | `0.023996628743286102` | `25` | `1` | Class GraphEdge (base) |
+| #6 | **`GraphEdge.to_dict`** | `function` | `0.022950508854699313` | `2` | `0` | Function GraphEdge.to_dict |
+| #7 | **`ProjectAnalyzer.analyze`** | `function` | `0.017510838861906984` | `20` | `19` | Runs all extractors and graph algorithms to produce ProjectAnalysisResult. |
+| #8 | **`ManifestExtractor._rel`** | `function` | `0.017268212315553914` | `23` | `0` | Function ManifestExtractor._rel |
+| #9 | **`ProjectAnalyzer`** | `class` | `0.01646399607195583` | `20` | `8` | Orchestrates whole-project capability extraction and knowledge graph synthesis. |
+| #10 | **`ProjectAnalyzer.scan_files`** | `function` | `0.009215675080017643` | `6` | `2` | Walks the directory and collects all relevant source and manifest files. |
+| #11 | **`models.py`** | `file` | `0.00825985416045711` | `19` | `19` | Python source file models.py |
+| #12 | **`SkillyConfig.from_dict`** | `function` | `0.008242748309715896` | `3` | `0` | Function SkillyConfig.from_dict |
+| #13 | **`main`** | `function` | `0.008189483581220338` | `4` | `8` | Function main |
+| #14 | **`ProjectAnalyzer._load_gitignore`** | `function` | `0.007967061776056697` | `3` | `0` | Function ProjectAnalyzer._load_gitignore |
+| #15 | **`ProjectAnalyzer._is_ignored`** | `function` | `0.007967061776056697` | `3` | `0` | Function ProjectAnalyzer._is_ignored |
 
 ---
 *Generated autonomously by **Skilly v2.0.0** (Zero-LLM Architecture Synthesizer) • [PyPI](https://pypi.org/project/skilly-ai/) • [GitHub](https://github.com/arastuthakur/skilly)*

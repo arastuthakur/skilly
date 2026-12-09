@@ -3,11 +3,11 @@
 > Structural and semantic topology extracted deterministically via AST and import graphs.
 
 ## Graph Metrics
-- **Total Entities (Nodes)**: `236`
+- **Total Entities (Nodes)**: `237`
 - **Total Relationships (Edges)**: `727`
 - **Architectural Clusters**: `5`
 - **Circular Dependency Cycles**: `0`
-- **Graph Density**: `0.01311` | **Avg Fan-In/Out**: `3.08 / 3.08`
+- **Graph Density**: `0.013` | **Avg Fan-In/Out**: `3.07 / 3.07`
 
 **No circular dependency cycles detected.** Codebase dependency graph is acyclic.
 
@@ -17,17 +17,17 @@
 ## Architectural Clusters & Subdomains
 
 ### Skilly_core Domain (`222` components)
-- **Key Components**: `tests/test_production.py`, `tests/test_v2_features.py`, `sys`, `test_ai_injector_fresh_files`, `skilly_core/cli.py`, `test_analyzer_write_artifacts_respects_no_inject`, `HTMLVisualizer`, `AIInjector.build_directive`, `test_python_relative_and_package_imports`, `skilly_core/injectors/ai_injector.py`
+- **Key Components**: `AIInjector.build_directive`, `test_analyzer_write_artifacts_respects_no_inject`, `ProjectAnalyzer._detect_frameworks`, `test_file_size_guard`, `skilly_core/cli.py`, `test_python_relative_and_package_imports`, `GraphMarkdownGenerator.generate`, `test_symbol_resolution_eliminates_builtin_noise`, `threading`, `test_incremental_cache_hits_and_invalidation`
 - _...and 212 more components_
 
 ### Bin Domain (`6` components)
-- **Key Components**: `path`, `bin/skilly-node.js`, `child_process`, `fs`, `skilly-node_js`, `skilly_ps1`
+- **Key Components**: `path`, `bin/skilly-node.js`, `fs`, `child_process`, `skilly-node_js`, `skilly_ps1`
 
 ### Root Domain (`6` components)
-- **Key Components**: `setup.py`, `setuptools`, `install.sh`, `start`, `test`, `skilly`
+- **Key Components**: `setuptools`, `setup.py`, `install.sh`, `start`, `test`, `skilly`
 
-### .github Domain (`1` components)
-- **Key Components**: `generate_project_skills___knowledge_graph`
+### .github Domain (`2` components)
+- **Key Components**: `release_to_github`, `generate_project_skills___knowledge_graph`
 
 ### Scripts Domain (`1` components)
 - **Key Components**: `stress_test_py`
@@ -88,18 +88,18 @@ graph TD
 
 | Rank | Symbol / Module | Type | PageRank | Betweenness | In-Degree | Out-Degree | Impact / Blast Radius |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| #1 | `GraphNode` | `data_model` | `0.0319` | `0.0012` | `38` | `1` | Critical Choke Point |
+| #1 | `GraphNode` | `data_model` | `0.0319` | `0.0007` | `38` | `1` | Critical Choke Point |
 | #2 | `GraphNode.to_dict` | `function` | `0.0297` | `0.0000` | `2` | `0` | High Importance |
-| #3 | `Skill` | `data_model` | `0.0270` | `0.0011` | `32` | `1` | Critical Choke Point |
+| #3 | `Skill` | `data_model` | `0.0270` | `0.0007` | `32` | `1` | Critical Choke Point |
 | #4 | `Skill.to_dict` | `function` | `0.0255` | `0.0000` | `2` | `0` | High Importance |
-| #5 | `GraphEdge` | `data_model` | `0.0240` | `0.0011` | `25` | `1` | Critical Choke Point |
+| #5 | `GraphEdge` | `data_model` | `0.0240` | `0.0007` | `25` | `1` | Critical Choke Point |
 | #6 | `GraphEdge.to_dict` | `function` | `0.0230` | `0.0000` | `2` | `0` | High Importance |
-| #7 | `ProjectAnalyzer.analyze` | `function` | `0.0175` | `0.0349` | `20` | `19` | Critical Choke Point |
+| #7 | `ProjectAnalyzer.analyze` | `function` | `0.0175` | `0.0166` | `20` | `19` | Critical Choke Point |
 | #8 | `ManifestExtractor._rel` | `function` | `0.0173` | `0.0000` | `23` | `0` | Critical Choke Point |
-| #9 | `ProjectAnalyzer` | `class` | `0.0165` | `0.0075` | `20` | `8` | Critical Choke Point |
-| #10 | `ProjectAnalyzer.scan_files` | `function` | `0.0092` | `0.0004` | `6` | `2` | Critical Choke Point |
-| #11 | `models.py` | `file` | `0.0083` | `0.0037` | `19` | `19` | Critical Choke Point |
-| #12 | `SkillyConfig.from_dict` | `function` | `0.0083` | `0.0000` | `3` | `0` | High Importance |
+| #9 | `ProjectAnalyzer` | `class` | `0.0165` | `0.0038` | `20` | `8` | Critical Choke Point |
+| #10 | `ProjectAnalyzer.scan_files` | `function` | `0.0092` | `0.0000` | `6` | `2` | Critical Choke Point |
+| #11 | `models.py` | `file` | `0.0083` | `0.0034` | `19` | `19` | Critical Choke Point |
+| #12 | `SkillyConfig.from_dict` | `function` | `0.0082` | `0.0000` | `3` | `0` | High Importance |
 | #13 | `main` | `function` | `0.0082` | `0.0000` | `4` | `8` | Critical Choke Point |
 | #14 | `ProjectAnalyzer._load_gitignore` | `function` | `0.0080` | `0.0000` | `3` | `0` | High Importance |
 | #15 | `ProjectAnalyzer._is_ignored` | `function` | `0.0080` | `0.0000` | `3` | `0` | High Importance |

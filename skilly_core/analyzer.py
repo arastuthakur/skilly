@@ -10,8 +10,12 @@ import json
 import os
 import re
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import threading
 from typing import Dict, List, Optional, Set, Tuple
+from skilly_core.cache import AnalysisCache
+from skilly_core.config import SkillyConfig
 from skilly_core.extractors.manifest_extractor import ManifestExtractor
 from skilly_core.extractors.python_extractor import PythonASTExtractor
 from skilly_core.extractors.javascript_extractor import JavaScriptExtractor
@@ -22,8 +26,10 @@ from skilly_core.generators.skills_generator import SkillsGenerator
 from skilly_core.generators.graph_markdown_generator import GraphMarkdownGenerator
 from skilly_core.generators.html_visualizer import HTMLVisualizer
 from skilly_core.models import (
+    EdgeType,
     GraphEdge,
     GraphNode,
+    NodeType,
     ProjectAnalysisResult,
     ProjectSummary,
     Skill,
@@ -112,11 +118,6 @@ LANGUAGE_EXTENSIONS = {
 }
 
 
-from concurrent.futures import ThreadPoolExecutor
-from skilly_core.config import SkillyConfig
-from skilly_core.cache import AnalysisCache
-
-
 class ProjectAnalyzer:
     """Orchestrates whole-project capability extraction and knowledge graph synthesis."""
 
@@ -180,36 +181,77 @@ class ProjectAnalyzer:
             except Exception:
                 pass
 
-        # 2. Extractors
-        extractors = [
-            ManifestExtractor(self.target_dir),
-            PythonASTExtractor(self.target_dir),
-            JavaScriptExtractor(self.target_dir),
-            PolyglotExtractor(self.target_dir),
-            UniversalPolyglotExtractor(self.target_dir),
-        ]
-
+        # 2. Extractors with incremental SHA-256 caching
         all_skills: List[Skill] = []
         all_nodes: List[GraphNode] = []
         all_edges: List[GraphEdge] = []
 
-        if self.config.parallel and len(files) > 20:
-            workers = self.config.max_workers or min(8, max(2, os.cpu_count() or 4))
-            with ThreadPoolExecutor(max_workers=workers) as executor:
-                futures = [executor.submit(ext.extract, files) for ext in extractors]
-                for fut in futures:
+        uncached_files: List[Tuple[Path, str, str]] = []  # (path, rel_path, file_hash)
+        for f in files:
+            try:
+                rel_path = str(f.relative_to(self.target_dir)).replace("\\", "/")
+            except ValueError:
+                rel_path = str(f).replace("\\", "/")
+
+            if self.cache:
+                file_hash = AnalysisCache.compute_file_hash(f)
+                cached = self.cache.get_cached(rel_path, file_hash)
+                if cached is not None:
+                    c_skills, c_nodes, c_edges = cached
+                    all_skills.extend(c_skills)
+                    all_nodes.extend(c_nodes)
+                    all_edges.extend(c_edges)
+                    continue
+                uncached_files.append((f, rel_path, file_hash))
+            else:
+                uncached_files.append((f, rel_path, ""))
+
+        if uncached_files:
+            thread_local = threading.local()
+
+            def _get_extractors():
+                if not hasattr(thread_local, "extractors"):
+                    thread_local.extractors = [
+                        ManifestExtractor(self.target_dir),
+                        PythonASTExtractor(self.target_dir),
+                        JavaScriptExtractor(self.target_dir),
+                        PolyglotExtractor(self.target_dir),
+                        UniversalPolyglotExtractor(self.target_dir),
+                    ]
+                return thread_local.extractors
+
+            def _extract_single(item: Tuple[Path, str, str]):
+                fpath, rpath, fhash = item
+                f_skills: List[Skill] = []
+                f_nodes: List[GraphNode] = []
+                f_edges: List[GraphEdge] = []
+                for ext in _get_extractors():
                     try:
-                        s, n, e = fut.result()
-                        all_skills.extend(s); all_nodes.extend(n); all_edges.extend(e)
+                        s, n, e = ext.extract([fpath])
+                        f_skills.extend(s)
+                        f_nodes.extend(n)
+                        f_edges.extend(e)
                     except Exception:
                         pass
-        else:
-            for ext in extractors:
-                try:
-                    s, n, e = ext.extract(files)
-                    all_skills.extend(s); all_nodes.extend(n); all_edges.extend(e)
-                except Exception:
-                    pass
+                return rpath, fhash, f_skills, f_nodes, f_edges
+
+            if self.config.parallel and len(uncached_files) > 20:
+                workers = self.config.max_workers or min(8, max(2, os.cpu_count() or 4))
+                with ThreadPoolExecutor(max_workers=workers) as executor:
+                    for rpath, fhash, f_skills, f_nodes, f_edges in executor.map(_extract_single, uncached_files):
+                        all_skills.extend(f_skills)
+                        all_nodes.extend(f_nodes)
+                        all_edges.extend(f_edges)
+                        if self.cache and fhash:
+                            self.cache.store(rpath, fhash, f_skills, f_nodes, f_edges)
+            else:
+                for item in uncached_files:
+                    rpath, fhash, f_skills, f_nodes, f_edges = _extract_single(item)
+                    all_skills.extend(f_skills)
+                    all_nodes.extend(f_nodes)
+                    all_edges.extend(f_edges)
+                    if self.cache and fhash:
+                        self.cache.store(rpath, fhash, f_skills, f_nodes, f_edges)
 
         # Save cache
         if self.cache:
@@ -226,13 +268,21 @@ class ProjectAnalyzer:
                     unique_skills[s.id] = s
         all_skills = list(unique_skills.values())
 
+        # Resolve cross-file call & inheritance edges to real internal nodes (eliminate builtin noise)
+        all_edges = self._resolve_graph_symbols(all_nodes, all_edges)
+
         # Detect Frameworks from skills and dependencies
         frameworks = self._detect_frameworks(all_skills, all_nodes)
 
         # 3. Knowledge Graph Engine
         engine = KnowledgeGraphEngine()
-        nodes, edges, clusters, hubs, cycles = engine.build_graph(all_nodes, all_edges)
+        custom_clusters = getattr(self.config, "custom_clusters", None) or {}
+        nodes, edges, clusters, hubs, cycles = engine.build_graph(
+            all_nodes, all_edges, custom_clusters=custom_clusters
+        )
         health = engine.compute_health_report(all_skills, clusters, cycles)
+        orphan_files = engine.detect_orphan_files()
+        coupling_metrics = engine.compute_coupling_metrics()
 
         # Determine clean project name without exposing host directory names
         proj_name = self.target_dir.name or "Project"
@@ -285,7 +335,103 @@ class ProjectAnalyzer:
             hubs=hubs,
             circular_dependencies=cycles,
             health=health,
+            orphan_files=orphan_files,
+            coupling_metrics=coupling_metrics,
         )
+
+    def _resolve_graph_symbols(
+        self, nodes: List[GraphNode], edges: List[GraphEdge]
+    ) -> List[GraphEdge]:
+        """Resolve bare call/inheritance targets to concrete internal nodes and drop builtin noise."""
+        defined_ids: Set[str] = {n.id for n in nodes}
+        node_by_id: Dict[str, GraphNode] = {n.id: n for n in nodes}
+        label_to_ids: Dict[str, List[str]] = defaultdict(list)
+        class_by_name: Dict[str, str] = {}
+
+        for n in nodes:
+            if n.type in (NodeType.CLASS, NodeType.DATA_MODEL, NodeType.FUNCTION, NodeType.ENDPOINT):
+                label_to_ids[n.label].append(n.id)
+                if "." in n.label:
+                    label_to_ids[n.label.split(".")[-1]].append(n.id)
+            if n.type in (NodeType.CLASS, NodeType.DATA_MODEL):
+                class_by_name.setdefault(n.label, n.id)
+
+        # Map file -> imported file paths
+        file_imports: Dict[str, Set[str]] = defaultdict(set)
+        for e in edges:
+            if e.type == EdgeType.IMPORTS and e.source.startswith("file:") and e.target.startswith("file:"):
+                src_fp = e.source[5:]
+                tgt_fp = e.target[5:]
+                file_imports[src_fp].add(tgt_fp)
+
+        resolved_edges: List[GraphEdge] = []
+        for e in edges:
+            if e.type == EdgeType.INHERITS and e.target.startswith("class:"):
+                cls_name = e.target[6:]
+                if cls_name in class_by_name:
+                    resolved_edges.append(
+                        GraphEdge(
+                            source=e.source,
+                            target=class_by_name[cls_name],
+                            type=e.type,
+                            label=e.label,
+                            weight=e.weight,
+                        )
+                    )
+                else:
+                    resolved_edges.append(e)
+                continue
+
+            if e.type == EdgeType.CALLS:
+                if e.target in defined_ids:
+                    resolved_edges.append(e)
+                    continue
+
+                # Try resolving against imported files or unique project symbol
+                src_node = node_by_id.get(e.source)
+                src_fp = src_node.file_path if src_node else None
+                imported_fps = file_imports.get(src_fp, set()) if src_fp else set()
+
+                target_sym = e.target
+                # Handle "file.py:Class.method" or "file.py:Symbol.method"
+                if ":" in target_sym and "." in target_sym.split(":", 1)[1]:
+                    fp_part, sym_part = target_sym.split(":", 1)
+                    method_only = sym_part.split(".")[-1]
+                    cands = [
+                        nid for nid in label_to_ids.get(method_only, [])
+                        if node_by_id.get(nid) and node_by_id[nid].file_path == fp_part
+                    ]
+                    if len(cands) == 1:
+                        resolved_edges.append(
+                            GraphEdge(source=e.source, target=cands[0], type=e.type, label=e.label, weight=e.weight)
+                        )
+                        continue
+                    # Link to the imported class/symbol itself if defined
+                    base_sym_id = f"{fp_part}:{sym_part.split('.')[0]}"
+                    if base_sym_id in defined_ids:
+                        resolved_edges.append(
+                            GraphEdge(source=e.source, target=base_sym_id, type=e.type, label=e.label, weight=e.weight)
+                        )
+                        continue
+
+                candidates = label_to_ids.get(target_sym, [])
+                if candidates:
+                    # Prefer candidates in the same file or imported files
+                    in_scope = [
+                        cid for cid in candidates
+                        if node_by_id[cid].file_path == src_fp or node_by_id[cid].file_path in imported_fps
+                    ]
+                    chosen = in_scope[0] if len(in_scope) == 1 else (candidates[0] if len(candidates) == 1 else None)
+                    if chosen and chosen != e.source:
+                        resolved_edges.append(
+                            GraphEdge(source=e.source, target=chosen, type=e.type, label=e.label, weight=e.weight)
+                        )
+                # Drop unresolved bare builtin/external calls so they don't pollute graph with fake module nodes
+                continue
+
+            resolved_edges.append(e)
+
+        return resolved_edges
 
     def write_artifacts(
         self,
@@ -305,13 +451,19 @@ class ProjectAnalyzer:
 
         paths: Dict[str, Path] = {}
 
-        # 1. skills.md
+        # 1. skills.md & skills.json
         if include_skills:
             skills_gen = SkillsGenerator()
             skills_content = skills_gen.generate(result)
             p_skills = out_path / skills_file
             p_skills.write_text(skills_content, encoding="utf-8")
             paths["skills_md"] = p_skills
+
+            if getattr(self.config, "generate_skills_json", True):
+                skills_json_name = getattr(self.config, "skills_json_filename", "skills.json")
+                p_skills_json = out_path / skills_json_name
+                p_skills_json.write_text(skills_gen.generate_json(result), encoding="utf-8")
+                paths["skills_json"] = p_skills_json
 
         # 2-4. Knowledge Graph Artifacts
         if include_graph:
@@ -323,6 +475,9 @@ class ProjectAnalyzer:
 
             graph_data = {
                 "summary": result.summary.to_dict(),
+                "health": result.health.to_dict(),
+                "coupling_metrics": result.coupling_metrics,
+                "orphan_files": result.orphan_files,
                 "nodes": [n.to_dict() for n in result.nodes],
                 "edges": [e.to_dict() for e in result.edges],
                 "clusters": result.clusters,

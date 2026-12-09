@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/skilly-ai/"><img src="https://img.shields.io/badge/PyPI-v1.0.6-0284c7?style=flat-square&logo=pypi&logoColor=white" alt="PyPI Package"/></a>
-  <a href="https://www.npmjs.com/package/skilly-ai"><img src="https://img.shields.io/badge/npm-v1.0.6-cb3837?style=flat-square&logo=npm&logoColor=white" alt="npm Package"/></a>
+  <a href="https://pypi.org/project/skilly-ai/"><img src="https://img.shields.io/badge/PyPI-v2.0.0-0284c7?style=flat-square&logo=pypi&logoColor=white" alt="PyPI Package"/></a>
+  <a href="https://www.npmjs.com/package/skilly-ai"><img src="https://img.shields.io/badge/npm-v2.0.0-cb3837?style=flat-square&logo=npm&logoColor=white" alt="npm Package"/></a>
   <a href="https://pypi.org/project/skilly-ai/"><img src="https://img.shields.io/badge/Python-≥3.9-10b981?style=flat-square&logo=python&logoColor=white" alt="Python Versions"/></a>
-  <a href="https://github.com/arastuthakur/skilly"><img src="https://img.shields.io/badge/Release-v1.0.6-blue?style=flat-square" alt="Release v1.0.6"/></a>
+  <a href="https://github.com/arastuthakur/skilly"><img src="https://img.shields.io/badge/Release-v2.0.0-blue?style=flat-square" alt="Release v2.0.0"/></a>
   <a href="https://github.com/arastuthakur/skilly/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License"/></a>
 </p>
 
@@ -30,14 +30,27 @@
 
 Modern codebases are vast, interconnected graphs of routes, models, services, scripts, and dependencies. For software engineers onboarding onto unfamiliar repositories—and for AI coding agents (Claude, Copilot, Cursor, Antigravity, Codex, Windsurf, Cline) operating on large file trees—understanding the full capability surface of a project is slow, token-expensive, and prone to hallucination.
 
-**Skilly** solves this problem deterministically. It is a zero-LLM, high-throughput static analysis engine that parses any codebase, constructs an in-memory knowledge graph, detects architectural circularities, evaluates codebase modularity, and synthesizes four production-grade artifacts:
+**Skilly** solves this problem deterministically. It is a zero-LLM, high-throughput static analysis engine that parses any codebase, constructs a symbol-resolved in-memory knowledge graph, detects architectural circularities, evaluates codebase modularity, and synthesizes five production-grade artifacts:
 
 1. **`skills.md`**: An exhaustive, agent-readable capability catalog detailing runnable commands, CLI entry points, REST/GraphQL endpoints, domain services, schemas, and configuration variables.
-2. **`knowledge_graph.html`**: A standalone 4K interactive physics canvas visualizer featuring real-time neon particle streams, sub-graph isolation, PageRank heatmaps, convex cluster hulls, and high-resolution PNG export.
-3. **`knowledge_graph.json`**: Cytoscape- and D3-compatible node-link dataset with graph centrality metrics and cluster mappings.
-4. **`knowledge_graph.md`**: Architectural breakdown containing Mermaid diagrams, PageRank hub rankings, and circular dependency reports.
+2. **`skills.json`**: A structured, schema-versioned (`2.0.0`) JSON capability manifest for CI pipelines, MCP tools, and programmatic agent consumption.
+3. **`knowledge_graph.html`**: A standalone 4K interactive physics canvas visualizer featuring real-time neon particle streams, cycle highlighting, cluster isolation, PageRank heatmaps, convex cluster hulls, keyboard shortcuts, and high-resolution PNG export.
+4. **`knowledge_graph.json`**: Cytoscape- and D3-compatible node-link dataset with PageRank, betweenness centrality, coupling metrics, and cluster mappings.
+5. **`knowledge_graph.md`**: Architectural breakdown containing Mermaid diagrams, PageRank & betweenness hub rankings, orphan file diagnostics, and circular dependency reports.
 
 Skilly also autonomously injects codebase capabilities directly into leading AI coding assistants (`CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md`, `AGENTS.md`, `CODEX.md`, `.windsurfrules`, `.clinerules`) using safe, idempotent marker blocks.
+
+---
+
+## What's New in v2.0.0
+
+- **Noise-Free Cross-File Symbol Resolution**: Resolves Python/JS call sites and inheritance links directly to defined project symbols while eliminating builtin/stdlib call noise (`len`, `append`, `str`, etc.) from PageRank hubs.
+- **True Incremental SHA-256 Caching**: Per-file content hashing skips unchanged files across runs and automatically invalidates on file edits or cache schema updates.
+- **Machine-Readable `skills.json` Manifest**: Emits a structured `skills.json` capability catalog alongside `skills.md`.
+- **Deep Graph Intelligence**: Computes Betweenness Centrality bottlenecks, graph coupling metrics (`density`, `avg_fan_in`, `avg_fan_out`), orphan file detection, and honors `custom_clusters` prefix mappings.
+- **Live Watch & Architectural Diff Modes**: `--watch` auto-regenerates artifacts on source edits; `--diff <baseline.json>` computes added/removed skills, node/edge deltas, and health score changes.
+- **Zero-Config & `pyproject.toml` Support**: `--init` scaffolds `.skilly.json`, and `SkillyConfig.load()` natively reads `[tool.skilly]` from `pyproject.toml`.
+- **Visualizer v2.0**: Adds health grade & acyclic status HUD badges, circular dependency edge highlighting, cluster filter dropdown, and keyboard shortcuts (`/`, `H`, `P`, `C`, `R`, `Esc`).
 
 ---
 
@@ -264,8 +277,14 @@ skilly . --fail-on-cycles
 # Block build if architecture health falls below required grade:
 skilly . --fail-on-grade=A
 
-# Output structured JSON for pipeline integration:
-skilly . --json-summary
+# Block build if docstring coverage falls below 60%:
+skilly . --fail-on-doc-coverage=60
+
+# Compare current architecture against a previous baseline:
+skilly . --diff ./skills.json --json-summary
+
+# Watch workspace and regenerate artifacts live on edits:
+skilly . --watch
 ```
 
 ---
@@ -302,28 +321,33 @@ Skilly works out of the box with zero configuration. You can optionally customiz
 ```
 Usage: skilly [OPTIONS] [TARGET_DIR]
 
-  Autonomous, LLM-free project capability analyzer and knowledge graph generator.
+  Convert any codebase into skills.md and an interactive knowledge graph without LLMs.
 
 Arguments:
-  TARGET_DIR                       Directory to analyze [default: .]
+  TARGET_DIR                          Directory to analyze [default: .]
 
 Options:
-  -o, --output DIRECTORY           Directory to write generated artifacts [default: TARGET_DIR]
-  --skills-only                    Generate only skills.md
-  --graph-only                     Generate only knowledge graph artifacts
-  --serve                          Start an HTTP server to view knowledge_graph.html
-  --port INTEGER                   Port to serve the interactive visualizer on [default: 8080]
-  --fail-on-grade [A+|A|B|C|D]     Fail with exit code 2 if architecture health is below grade
-  --fail-on-cycles                 Fail with exit code 2 if circular dependencies are detected
-  --json-summary                   Output analysis summary as JSON to stdout
-  --inject-ai / --no-inject-ai     Enable or disable autonomous AI assistant context injection
-  --ai-targets TEXT                Comma-separated AI assistants to target (default: all)
-  --workers INTEGER                Number of worker threads for parallel file analysis
-  --no-cache                       Disable incremental file analysis cache
-  -q, --quiet                      Suppress banner and info messages
-  -v, --verbose                    Enable verbose debug logging
-  --version                        Show version and exit
-  --help                           Show this help message and exit
+  -o, --output, --output-dir DIR      Directory to write generated artifacts [default: TARGET_DIR]
+  --skills-only                       Generate only skills.md and skills.json
+  --graph-only                        Generate only knowledge graph artifacts
+  --serve                             Start an HTTP server to view knowledge_graph.html
+  --port INTEGER                      Port to serve the interactive visualizer on [default: 8765]
+  --watch                             Watch target directory for changes and regenerate artifacts
+  --diff PATH                         Compare current analysis against baseline skills.json / knowledge_graph.json
+  --init                              Initialize a starter .skilly.json configuration file
+  -c, --config PATH                   Path to .skilly.json, .skilly.yaml, or pyproject.toml
+  --fail-on-grade [A+|A|B|C|D]        Fail with exit code 2 if architecture health is below grade
+  --fail-on-cycles                    Fail with exit code 2 if circular dependencies are detected
+  --fail-on-doc-coverage FLOAT        Fail with exit code 2 if doc coverage % is below threshold
+  --json-summary                      Output analysis summary as JSON to stdout
+  --inject-ai / --no-inject-ai        Enable or disable autonomous AI assistant context injection
+  --ai-targets TEXT                   Comma-separated AI assistants to target (default: all)
+  --workers INTEGER                   Number of worker threads for parallel file analysis
+  --no-cache                          Disable incremental file analysis cache
+  -q, --quiet                         Suppress banner and info messages
+  --verbose                           Show extended diagnostics (coupling metrics, orphan files)
+  -v, --version                       Show version and exit
+  -h, --help                          Show this help message and exit
 ```
 
 ---
@@ -357,7 +381,7 @@ python scripts/stress_test.py
 ```
 
 ```
-============================= 25 passed in 1.10s ==============================
+============================= 33 passed in 3.54s ==============================
 ```
 
 ---

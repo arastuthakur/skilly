@@ -6,11 +6,29 @@ and utility skills.
 """
 
 from typing import Dict, List
+import json
+from skilly_core._version import __version__
 from skilly_core.models import ProjectAnalysisResult, Skill, SkillCategory
 
 
 class SkillsGenerator:
-    """Generates the skills.md documentation from extracted project analysis."""
+    """Generates skills.md and skills.json documentation from extracted project analysis."""
+
+    def generate_json(self, result: ProjectAnalysisResult) -> str:
+        """Generates machine-readable skills.json manifest."""
+        payload = {
+            "schema_version": "2.0.0",
+            "generator": f"skilly-ai v{__version__}",
+            "project": result.summary.to_dict(),
+            "health": result.health.to_dict(),
+            "coupling_metrics": result.coupling_metrics,
+            "orphan_files": result.orphan_files,
+            "circular_dependencies": result.circular_dependencies,
+            "hubs": [h.to_dict() for h in result.hubs],
+            "clusters": result.clusters,
+            "skills": [s.to_dict() for s in result.skills],
+        }
+        return json.dumps(payload, indent=2)
 
     def generate(self, result: ProjectAnalysisResult) -> str:
         summary = result.summary
@@ -37,11 +55,14 @@ class SkillsGenerator:
         health = getattr(result, "health", None)
         grade_badge = f"`{health.grade}` ({health.score}/100 - {health.summary_text})" if health else "`A`"
 
+        lang_summary = ", ".join(
+            f"{k} ({v} {'file' if v == 1 else 'files'})" for k, v in summary.languages.items()
+        ) or "Generic"
         lines.append("## Repository Capabilities Overview\n")
         lines.append("| Metric | Count / Detail |")
         lines.append("| :--- | :--- |")
         lines.append(f"| **Architecture Health Grade** | {grade_badge} |")
-        lines.append(f"| **Primary Languages** | {', '.join(f'{k} ({v} files)' for k, v in summary.languages.items()) or 'Generic'} |")
+        lines.append(f"| **Primary Languages** | {lang_summary} |")
         lines.append(f"| **Frameworks / Tooling** | {', '.join(summary.frameworks) or 'Standard Library'} |")
         lines.append(f"| **Total Skills Cataloged** | `{len(result.skills)}` |")
         lines.append(f"| **Knowledge Graph Entities** | `{summary.total_nodes} nodes, {summary.total_edges} edges` |")
@@ -180,5 +201,5 @@ class SkillsGenerator:
         else:
             lines.append("_Graph has no distinct central hubs._\n")
 
-        lines.append("---\n*Generated autonomously by **Skilly** (Zero-LLM Architecture Synthesizer) • [PyPI](https://pypi.org/project/skilly-ai/) • [GitHub](https://github.com/arastuthakur/skilly)*")
+        lines.append(f"---\n*Generated autonomously by **Skilly v{__version__}** (Zero-LLM Architecture Synthesizer) • [PyPI](https://pypi.org/project/skilly-ai/) • [GitHub](https://github.com/arastuthakur/skilly)*")
         return "\n".join(lines)

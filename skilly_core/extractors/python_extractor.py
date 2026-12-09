@@ -13,6 +13,34 @@ from skilly_core.extractors.base import BaseExtractor
 from skilly_core.models import EdgeType, GraphEdge, GraphNode, NodeType, Skill, SkillCategory
 
 
+PYTHON_BUILTIN_NOISE: Set[str] = {
+    # Builtins & exceptions
+    "abs", "all", "any", "ascii", "bin", "bool", "breakpoint", "bytearray", "bytes",
+    "callable", "chr", "classmethod", "compile", "complex", "delattr", "dict", "dir",
+    "divmod", "enumerate", "eval", "exec", "filter", "float", "format", "frozenset",
+    "getattr", "globals", "hasattr", "hash", "help", "hex", "id", "input", "int",
+    "isinstance", "issubclass", "iter", "len", "list", "locals", "map", "max",
+    "memoryview", "min", "next", "object", "oct", "open", "ord", "pow", "print",
+    "property", "range", "repr", "reversed", "round", "set", "setattr", "slice",
+    "sorted", "staticmethod", "str", "sum", "super", "tuple", "type", "vars", "zip",
+    "Exception", "ValueError", "TypeError", "KeyError", "RuntimeError", "AttributeError",
+    "IndexError", "FileNotFoundError", "OSError", "NotImplementedError", "ImportError",
+    "StopIteration", "AssertionError",
+    # Common container / string / Path / stdlib methods
+    "append", "extend", "insert", "pop", "remove", "clear", "copy", "get", "items",
+    "keys", "values", "update", "setdefault", "strip", "lstrip", "rstrip", "split",
+    "rsplit", "splitlines", "join", "replace", "lower", "upper", "capitalize", "title",
+    "startswith", "endswith", "find", "rfind", "index", "count", "encode", "decode",
+    "read", "write", "read_text", "write_text", "read_bytes", "write_bytes", "exists",
+    "is_file", "is_dir", "mkdir", "resolve", "relative_to", "with_suffix", "glob",
+    "rglob", "add", "discard", "union", "intersection", "sort", "reverse", "group",
+    "groups", "start", "end", "match", "search", "findall", "finditer", "sub",
+    "dumps", "loads", "dump", "load", "sleep", "perf_counter", "time", "escape",
+    "exit", "debug", "info", "warning", "error", "partition", "rpartition",
+    "defaultdict", "Path", "re", "json", "os", "sys",
+}
+
+
 class PythonASTExtractor(BaseExtractor):
     """Analyzes Python files for skills, AST symbols, API routes, and relationships."""
 
@@ -112,8 +140,12 @@ class PythonASTExtractor(BaseExtractor):
 
         is_test_file = "test" in path.name.lower() or "tests" in rel_path.lower().split("/")
 
-        # Track imports
-        imported_symbols: Dict[str, str] = {}  # alias/symbol -> module
+        # Track imports and local symbol definitions
+        imported_symbols: Dict[str, str] = {}  # alias/symbol -> target node id or module
+        local_defs: Set[str] = set()
+        for child in ast.iter_child_nodes(tree):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                local_defs.add(child.name)
 
         for node in ast.iter_child_nodes(tree):
             # Imports
@@ -136,10 +168,14 @@ class PythonASTExtractor(BaseExtractor):
                 mod_name = node.module or ""
                 level = getattr(node, "level", 0)
                 dep_name = mod_name.split(".")[0] if mod_name else ""
-                for alias in node.names:
-                    imported_symbols[alias.asname or alias.name] = f"{mod_name}.{alias.name}" if mod_name else alias.name
-
                 internal_path = self._resolve_python_import(path, mod_name, level=level)
+                for alias in node.names:
+                    sym_key = alias.asname or alias.name
+                    if internal_path and alias.name != "*":
+                        imported_symbols[sym_key] = f"{internal_path}:{alias.name}"
+                    else:
+                        imported_symbols[sym_key] = f"{mod_name}.{alias.name}" if mod_name else alias.name
+
                 if internal_path:
                     target_id = f"file:{internal_path}"
                 elif dep_name:
@@ -160,7 +196,10 @@ class PythonASTExtractor(BaseExtractor):
 
             # Classes
             elif isinstance(node, ast.ClassDef):
-                cls_skills, cls_nodes, cls_edges = self._analyze_class(node, rel_path, file_node_id, is_test_file)
+                cls_skills, cls_nodes, cls_edges = self._analyze_class(
+                    node, rel_path, file_node_id, is_test_file,
+                    local_defs=local_defs, imported_symbols=imported_symbols,
+                )
                 skills.extend(cls_skills)
                 nodes.extend(cls_nodes)
                 edges.extend(cls_edges)
@@ -168,7 +207,8 @@ class PythonASTExtractor(BaseExtractor):
             # Functions
             elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 fn_skills, fn_nodes, fn_edges = self._analyze_function(
-                    node, rel_path, file_node_id, parent_class=None, is_test_file=is_test_file
+                    node, rel_path, file_node_id, parent_class=None, is_test_file=is_test_file,
+                    local_defs=local_defs, imported_symbols=imported_symbols,
                 )
                 skills.extend(fn_skills)
                 nodes.extend(fn_nodes)
@@ -177,7 +217,13 @@ class PythonASTExtractor(BaseExtractor):
         return skills, nodes, edges
 
     def _analyze_class(
-        self, node: ast.ClassDef, rel_path: str, file_node_id: str, is_test_file: bool
+        self,
+        node: ast.ClassDef,
+        rel_path: str,
+        file_node_id: str,
+        is_test_file: bool,
+        local_defs: Optional[Set[str]] = None,
+        imported_symbols: Optional[Dict[str, str]] = None,
     ) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]:
         skills: List[Skill] = []
         nodes: List[GraphNode] = []
@@ -237,10 +283,14 @@ class PythonASTExtractor(BaseExtractor):
             )
 
         # Analyze methods
+        class_methods: Set[str] = {
+            item.name for item in node.body if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
+        }
         for item in node.body:
             if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 fn_skills, fn_nodes, fn_edges = self._analyze_function(
-                    item, rel_path, file_node_id, parent_class=cls_name, is_test_file=is_test_file
+                    item, rel_path, file_node_id, parent_class=cls_name, is_test_file=is_test_file,
+                    local_defs=local_defs, imported_symbols=imported_symbols, class_methods=class_methods,
                 )
                 skills.extend(fn_skills)
                 nodes.extend(fn_nodes)
@@ -258,6 +308,9 @@ class PythonASTExtractor(BaseExtractor):
         file_node_id: str,
         parent_class: Optional[str] = None,
         is_test_file: bool = False,
+        local_defs: Optional[Set[str]] = None,
+        imported_symbols: Optional[Dict[str, str]] = None,
+        class_methods: Optional[Set[str]] = None,
     ) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]:
         skills: List[Skill] = []
         nodes: List[GraphNode] = []
@@ -342,6 +395,14 @@ class PythonASTExtractor(BaseExtractor):
                 module_import = rel_path.replace("/", ".")
                 if module_import.endswith(".py"):
                     module_import = module_import[:-3]
+                if parent_class:
+                    usage_ex = (
+                        f"from {module_import} import {parent_class}\n"
+                        f"instance = {parent_class}(...)\n"
+                        f"result = instance.{fn_name}(...)"
+                    )
+                else:
+                    usage_ex = f"from {module_import} import {fn_name}\nresult = {fn_name}(...)"
                 skills.append(
                     Skill(
                         id=f"skill:{fn_node_id}",
@@ -352,23 +413,31 @@ class PythonASTExtractor(BaseExtractor):
                         signature=sig,
                         parameters=params,
                         return_type=ret_type,
-                        example_usage=f"from {module_import} import {fn_name}\nresult = {fn_name}(...)",
+                        example_usage=usage_ex,
                         tags=["python", "function", "async" if is_async else "sync"],
                         metadata={"docstring": docstring},
                     )
                 )
 
         # Call graph extraction: find calls inside function body
-        calls = self._extract_calls(node)
+        calls = self._extract_calls(
+            node,
+            rel_path=rel_path,
+            parent_class=parent_class,
+            local_defs=local_defs or set(),
+            imported_symbols=imported_symbols or {},
+            class_methods=class_methods or set(),
+        )
         for called in calls:
-            edges.append(
-                GraphEdge(
-                    source=fn_node_id,
-                    target=called,
-                    type=EdgeType.CALLS,
-                    label="calls",
+            if called != fn_node_id:
+                edges.append(
+                    GraphEdge(
+                        source=fn_node_id,
+                        target=called,
+                        type=EdgeType.CALLS,
+                        label="calls",
+                    )
                 )
-            )
 
         return skills, nodes, edges
 
@@ -440,12 +509,50 @@ class PythonASTExtractor(BaseExtractor):
             return True
         return False
 
-    def _extract_calls(self, func_node: ast.AST) -> Set[str]:
-        calls = set()
+    def _extract_calls(
+        self,
+        func_node: ast.AST,
+        rel_path: str = "",
+        parent_class: Optional[str] = None,
+        local_defs: Optional[Set[str]] = None,
+        imported_symbols: Optional[Dict[str, str]] = None,
+        class_methods: Optional[Set[str]] = None,
+    ) -> Set[str]:
+        calls: Set[str] = set()
+        local_defs = local_defs or set()
+        imported_symbols = imported_symbols or {}
+        class_methods = class_methods or set()
+
         for node in ast.walk(func_node):
             if isinstance(node, ast.Call):
                 if isinstance(node.func, ast.Name):
-                    calls.add(node.func.id)
+                    sym = node.func.id
+                    if sym in PYTHON_BUILTIN_NOISE:
+                        continue
+                    if sym in imported_symbols and ":" in imported_symbols[sym]:
+                        calls.add(imported_symbols[sym])
+                    elif sym in local_defs and rel_path:
+                        calls.add(f"{rel_path}:{sym}")
+                    else:
+                        calls.add(sym)
                 elif isinstance(node.func, ast.Attribute):
-                    calls.add(node.func.attr)
+                    attr = node.func.attr
+                    if attr in PYTHON_BUILTIN_NOISE:
+                        continue
+                    if (
+                        isinstance(node.func.value, ast.Name)
+                        and node.func.value.id in ("self", "cls")
+                        and parent_class
+                        and attr in class_methods
+                        and rel_path
+                    ):
+                        calls.add(f"{rel_path}:{parent_class}.{attr}")
+                    elif (
+                        isinstance(node.func.value, ast.Name)
+                        and node.func.value.id in imported_symbols
+                        and ":" in imported_symbols[node.func.value.id]
+                    ):
+                        calls.add(f"{imported_symbols[node.func.value.id]}.{attr}")
+                    else:
+                        calls.add(attr)
         return calls

@@ -2,29 +2,29 @@
 
 > Structural and semantic topology extracted deterministically via AST and import graphs.
 
-## 📈 Graph Metrics
-- **Total Entities (Nodes)**: `439`
-- **Total Relationships (Edges)**: `1319`
-- **Architectural Clusters**: `6`
+## Graph Metrics
+- **Total Entities (Nodes)**: `236`
+- **Total Relationships (Edges)**: `727`
+- **Architectural Clusters**: `5`
 - **Circular Dependency Cycles**: `0`
+- **Graph Density**: `0.01311` | **Avg Fan-In/Out**: `3.08 / 3.08`
 
 **No circular dependency cycles detected.** Codebase dependency graph is acyclic.
 
+### Unreferenced Source Files (Potential Dead Code / Entrypoints)
+- `install.sh`
+
 ## Architectural Clusters & Subdomains
 
-### Skilly_core Domain (`347` components)
-- **Key Components**: `ManifestExtractor._parse_build_gradle`, `PolyglotExtractor._analyze_java_kotlin`, `get_preceding_comment`, `ProjectAnalyzer._load_gitignore`, `_detect_cli_command`, `append`, `ManifestExtractor._parse_cargo_toml`, `compile`, `_detect_route_in_surroundings`, `PythonASTExtractor.extract`
-- _...and 337 more components_
-
-### Tests Domain (`78` components)
-- **Key Components**: `get_traced_memory`, `inject_all`, `ProjectAnalyzer._is_ignored`, `escape`, `AIInjector._inject_file`, `write_text`, `dumps`, `test_python_ast_extractor`, `exists`, `write_artifacts`
-- _...and 68 more components_
+### Skilly_core Domain (`222` components)
+- **Key Components**: `tests/test_production.py`, `tests/test_v2_features.py`, `sys`, `test_ai_injector_fresh_files`, `skilly_core/cli.py`, `test_analyzer_write_artifacts_respects_no_inject`, `HTMLVisualizer`, `AIInjector.build_directive`, `test_python_relative_and_package_imports`, `skilly_core/injectors/ai_injector.py`
+- _...and 212 more components_
 
 ### Bin Domain (`6` components)
-- **Key Components**: `fs`, `path`, `bin/skilly-node.js`, `child_process`, `skilly-node_js`, `skilly_ps1`
+- **Key Components**: `path`, `bin/skilly-node.js`, `child_process`, `fs`, `skilly-node_js`, `skilly_ps1`
 
 ### Root Domain (`6` components)
-- **Key Components**: `setuptools`, `setup.py`, `start`, `test`, `skilly`, `install.sh`
+- **Key Components**: `setup.py`, `setuptools`, `install.sh`, `start`, `test`, `skilly`
 
 ### .github Domain (`1` components)
 - **Key Components**: `generate_project_skills___knowledge_graph`
@@ -36,86 +36,83 @@
 
 ```mermaid
 graph TD
+    file_install_sh["install.sh (file)"]
     file_setup_py["setup.py (file)"]
     file_skilly_py["skilly.py (file)"]
+    file_bin_skilly_node_js["skilly-node.js (file)"]
     file_scripts_stress_test_py["stress_test.py (file)"]
     file_skilly_core_analyzer_py["analyzer.py (file)"]
+    skilly_core_analyzer_py_ProjectAnalyzer["ProjectAnalyzer (class)"]
+    skilly_core_analyzer_py_ProjectAnalyzer_scan_files["ProjectAnalyzer.scan_files (function)"]
+    skilly_core_analyzer_py_ProjectAnalyzer_analyze["ProjectAnalyzer.analyze (function)"]
     file_skilly_core_cache_py["cache.py (file)"]
     file_skilly_core_cli_py["cli.py (file)"]
     file_skilly_core_config_py["config.py (file)"]
     file_skilly_core_graph_engine_py["graph_engine.py (file)"]
     file_skilly_core_models_py["models.py (file)"]
-    file_skilly_core___init___py["__init__.py (file)"]
-    file_skilly_core_extractors_base_py["base.py (file)"]
-    file_skilly_core_extractors_javascript_extractor_py["javascript_extractor.py (file)"]
-    file_skilly_core_extractors_manifest_extractor_py["manifest_extractor.py (file)"]
-    file_skilly_core_extractors_polyglot_extractor_py["polyglot_extractor.py (file)"]
-    file_skilly_core_extractors_python_extractor_py["python_extractor.py (file)"]
-    len["len (module)"]
-    Path["Path (module)"]
-    append["append (module)"]
-    replace["replace (module)"]
-    str["str (module)"]
-    Skill["Skill (module)"]
-    GraphNode["GraphNode (module)"]
-    isinstance["isinstance (module)"]
-    _rel["_rel (module)"]
+    skilly_core_models_py_Skill["Skill (data_model)"]
+    skilly_core_models_py_Skill_to_dict["Skill.to_dict (function)"]
+    skilly_core_models_py_GraphNode["GraphNode (data_model)"]
+    skilly_core_models_py_GraphNode_to_dict["GraphNode.to_dict (function)"]
+    skilly_core_models_py_GraphEdge["GraphEdge (data_model)"]
+    skilly_core_models_py_GraphEdge_to_dict["GraphEdge.to_dict (function)"]
+    skilly_core_extractors_manifest_extractor_py_ManifestExtractor__rel["ManifestExtractor._rel (function)"]
     file_skilly_py -->|imports| file_skilly_core_cli_py
     file_scripts_stress_test_py -->|imports| file_skilly_core_analyzer_py
     file_scripts_stress_test_py -->|imports| file_skilly_core_config_py
-    file_skilly_core_analyzer_py -->|imports| file_skilly_core_extractors_manifest_extractor_py
-    file_skilly_core_analyzer_py -->|imports| file_skilly_core_extractors_python_extractor_py
-    file_skilly_core_analyzer_py -->|imports| file_skilly_core_extractors_javascript_extractor_py
-    file_skilly_core_analyzer_py -->|imports| file_skilly_core_extractors_polyglot_extractor_py
+    file_skilly_core_analyzer_py -->|imports| file_skilly_core_cache_py
+    file_skilly_core_analyzer_py -->|imports| file_skilly_core_config_py
     file_skilly_core_analyzer_py -->|imports| file_skilly_core_graph_engine_py
     file_skilly_core_analyzer_py -->|imports| file_skilly_core_models_py
-    file_skilly_core_analyzer_py -->|imports| file_skilly_core_config_py
-    file_skilly_core_analyzer_py -->|imports| file_skilly_core_cache_py
+    file_skilly_core_analyzer_py -->|exposes| skilly_core_analyzer_py_ProjectAnalyzer
+    file_skilly_core_analyzer_py -->|exposes| skilly_core_analyzer_py_ProjectAnalyzer_scan_files
+    skilly_core_analyzer_py_ProjectAnalyzer -->|exposes| skilly_core_analyzer_py_ProjectAnalyzer_scan_files
+    file_skilly_core_analyzer_py -->|exposes| skilly_core_analyzer_py_ProjectAnalyzer_analyze
+    skilly_core_analyzer_py_ProjectAnalyzer_analyze -->|calls| skilly_core_analyzer_py_ProjectAnalyzer_scan_files
+    skilly_core_analyzer_py_ProjectAnalyzer -->|exposes| skilly_core_analyzer_py_ProjectAnalyzer_analyze
     file_skilly_core_cache_py -->|imports| file_skilly_core_models_py
-    file_skilly_core_cli_py -->|imports| file_skilly_core___init___py
     file_skilly_core_cli_py -->|imports| file_skilly_core_analyzer_py
     file_skilly_core_graph_engine_py -->|imports| file_skilly_core_models_py
-    file_skilly_core___init___py -->|imports| file_skilly_core_analyzer_py
-    file_skilly_core___init___py -->|imports| file_skilly_core_models_py
-    file_skilly_core_extractors_base_py -->|imports| file_skilly_core_models_py
-    file_skilly_core_extractors_javascript_extractor_py -->|imports| file_skilly_core_extractors_base_py
-    file_skilly_core_extractors_javascript_extractor_py -->|imports| file_skilly_core_models_py
-    file_skilly_core_extractors_manifest_extractor_py -->|imports| file_skilly_core_extractors_base_py
-    file_skilly_core_extractors_manifest_extractor_py -->|imports| file_skilly_core_models_py
-    file_skilly_core_extractors_polyglot_extractor_py -->|imports| file_skilly_core_extractors_base_py
-    file_skilly_core_extractors_polyglot_extractor_py -->|imports| file_skilly_core_models_py
-    file_skilly_core_extractors_python_extractor_py -->|imports| file_skilly_core_extractors_base_py
+    file_skilly_core_models_py -->|exposes| skilly_core_models_py_Skill
+    file_skilly_core_models_py -->|exposes| skilly_core_models_py_Skill_to_dict
+    skilly_core_models_py_Skill -->|exposes| skilly_core_models_py_Skill_to_dict
+    file_skilly_core_models_py -->|exposes| skilly_core_models_py_GraphNode
+    file_skilly_core_models_py -->|exposes| skilly_core_models_py_GraphNode_to_dict
+    skilly_core_models_py_GraphNode -->|exposes| skilly_core_models_py_GraphNode_to_dict
+    file_skilly_core_models_py -->|exposes| skilly_core_models_py_GraphEdge
+    file_skilly_core_models_py -->|exposes| skilly_core_models_py_GraphEdge_to_dict
+    skilly_core_models_py_GraphEdge -->|exposes| skilly_core_models_py_GraphEdge_to_dict
 ```
 
-## Central Architectural Hubs (PageRank)
+## Central Architectural Hubs (PageRank & Betweenness)
 
-| Rank | Symbol / Module | Type | PageRank | In-Degree | Out-Degree | Impact / Blast Radius |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| #1 | `append` | `module` | `0.0111` | `46` | `0` | Critical Choke Point |
-| #2 | `str` | `module` | `0.0090` | `18` | `0` | Critical Choke Point |
-| #3 | `GraphNode` | `module` | `0.0088` | `37` | `0` | Critical Choke Point |
-| #4 | `Path` | `module` | `0.0087` | `26` | `0` | Critical Choke Point |
-| #5 | `isinstance` | `module` | `0.0082` | `14` | `0` | Critical Choke Point |
-| #6 | `Skill` | `module` | `0.0078` | `31` | `0` | Critical Choke Point |
-| #7 | `_rel` | `module` | `0.0074` | `27` | `0` | Critical Choke Point |
-| #8 | `len` | `module` | `0.0073` | `27` | `0` | Critical Choke Point |
-| #9 | `replace` | `module` | `0.0068` | `14` | `0` | Critical Choke Point |
-| #10 | `models.py` | `file` | `0.0065` | `19` | `18` | Critical Choke Point |
-| #11 | `lower` | `module` | `0.0062` | `24` | `0` | Critical Choke Point |
-| #12 | `write_text` | `module` | `0.0060` | `18` | `0` | Critical Choke Point |
-| #13 | `ProjectAnalyzer` | `module` | `0.0058` | `16` | `0` | Critical Choke Point |
-| #14 | `read_text` | `module` | `0.0057` | `23` | `0` | Critical Choke Point |
-| #15 | `round` | `module` | `0.0057` | `2` | `0` | High Importance |
+| Rank | Symbol / Module | Type | PageRank | Betweenness | In-Degree | Out-Degree | Impact / Blast Radius |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| #1 | `GraphNode` | `data_model` | `0.0319` | `0.0012` | `38` | `1` | Critical Choke Point |
+| #2 | `GraphNode.to_dict` | `function` | `0.0297` | `0.0000` | `2` | `0` | High Importance |
+| #3 | `Skill` | `data_model` | `0.0270` | `0.0011` | `32` | `1` | Critical Choke Point |
+| #4 | `Skill.to_dict` | `function` | `0.0255` | `0.0000` | `2` | `0` | High Importance |
+| #5 | `GraphEdge` | `data_model` | `0.0240` | `0.0011` | `25` | `1` | Critical Choke Point |
+| #6 | `GraphEdge.to_dict` | `function` | `0.0230` | `0.0000` | `2` | `0` | High Importance |
+| #7 | `ProjectAnalyzer.analyze` | `function` | `0.0175` | `0.0349` | `20` | `19` | Critical Choke Point |
+| #8 | `ManifestExtractor._rel` | `function` | `0.0173` | `0.0000` | `23` | `0` | Critical Choke Point |
+| #9 | `ProjectAnalyzer` | `class` | `0.0165` | `0.0075` | `20` | `8` | Critical Choke Point |
+| #10 | `ProjectAnalyzer.scan_files` | `function` | `0.0092` | `0.0004` | `6` | `2` | Critical Choke Point |
+| #11 | `models.py` | `file` | `0.0083` | `0.0037` | `19` | `19` | Critical Choke Point |
+| #12 | `SkillyConfig.from_dict` | `function` | `0.0083` | `0.0000` | `3` | `0` | High Importance |
+| #13 | `main` | `function` | `0.0082` | `0.0000` | `4` | `8` | Critical Choke Point |
+| #14 | `ProjectAnalyzer._load_gitignore` | `function` | `0.0080` | `0.0000` | `3` | `0` | High Importance |
+| #15 | `ProjectAnalyzer._is_ignored` | `function` | `0.0080` | `0.0000` | `3` | `0` | High Importance |
 
 ## Relationship Types Distribution
 
 | Relationship Type | Count | Description |
 | :--- | :--- | :--- |
-| `calls` | `922` | Inter-component connection |
-| `exposes` | `235` | Inter-component connection |
-| `imports` | `148` | Inter-component connection |
+| `calls` | `294` | Inter-component connection |
+| `exposes` | `254` | Inter-component connection |
+| `imports` | `162` | Inter-component connection |
 | `inherits` | `12` | Inter-component connection |
-| `depends_on` | `2` | Inter-component connection |
+| `depends_on` | `5` | Inter-component connection |
 
 ---
 *Interactive visual graph available in `knowledge_graph.html`*

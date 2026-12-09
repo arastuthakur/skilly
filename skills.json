@@ -1,0 +1,1941 @@
+{
+  "schema_version": "2.0.0",
+  "generator": "skilly-ai v2.0.0",
+  "project": {
+    "name": "skilly-ai",
+    "root_path": ".",
+    "languages": {
+      "PowerShell": 2,
+      "Shell": 1,
+      "HTML": 1,
+      "Python": 33,
+      "JavaScript": 1
+    },
+    "frameworks": [
+      "Docker",
+      "Pytest"
+    ],
+    "total_files": 66,
+    "total_lines": 29979,
+    "total_skills": 60,
+    "total_nodes": 236,
+    "total_edges": 727
+  },
+  "health": {
+    "grade": "A+",
+    "score": 100,
+    "modularity_score": 0.6,
+    "doc_coverage_percent": 83.3,
+    "circular_count": 0,
+    "summary_text": "Grade A+ (100/100): Acyclic architecture with high integrity."
+  },
+  "coupling_metrics": {
+    "density": 0.01311,
+    "avg_fan_in": 3.08,
+    "avg_fan_out": 3.08,
+    "max_fan_in": 38,
+    "max_fan_out": 30
+  },
+  "orphan_files": [
+    "install.sh"
+  ],
+  "circular_dependencies": [],
+  "hubs": [
+    {
+      "id": "skilly_core/models.py:GraphNode",
+      "label": "GraphNode",
+      "type": "data_model",
+      "file_path": "skilly_core/models.py",
+      "line": 75,
+      "description": "Class GraphNode (base)",
+      "importance_score": 0.03195,
+      "betweenness_centrality": 0.00125,
+      "in_degree": 38,
+      "out_degree": 1,
+      "cluster": "Skilly_core Domain",
+      "metadata": {
+        "bases": [],
+        "is_data_model": true
+      }
+    },
+    {
+      "id": "skilly_core/models.py:GraphNode.to_dict",
+      "label": "GraphNode.to_dict",
+      "type": "function",
+      "file_path": "skilly_core/models.py",
+      "line": 89,
+      "description": "Function GraphNode.to_dict",
+      "importance_score": 0.02972,
+      "betweenness_centrality": 0.0,
+      "in_degree": 2,
+      "out_degree": 0,
+      "cluster": "Skilly_core Domain",
+      "metadata": {
+        "is_async": false,
+        "signature": "def to_dict() -> Dict[str, Any]",
+        "params": [],
+        "returns": "Dict[str, Any]"
+      }
+    },
+    {
+      "id": "skilly_core/models.py:Skill",
+      "label": "Skill",
+      "type": "data_model",
+      "file_path": "skilly_core/models.py",
+      "line": 45,
+      "description": "Class Skill (base)",
+      "importance_score": 0.02701,
+      "betweenness_centrality": 0.00107,
+      "in_degree": 32,
+      "out_degree": 1,
+      "cluster": "Skilly_core Domain",
+      "metadata": {
+        "bases": [],
+        "is_data_model": true
+      }
+    },
+    {
+      "id": "skilly_core/models.py:Skill.to_dict",
+      "label": "Skill.to_dict",
+      "type": "function",
+      "file_path": "skilly_core/models.py",
+      "line": 58,
+      "description": "Function Skill.to_dict",
+      "importance_score": 0.02552,
+      "betweenness_centrality": 0.0,
+      "in_degree": 2,
+      "out_degree": 0,
+      "cluster": "Skilly_core Domain",
+      "metadata": {
+        "is_async": false,
+        "signature": "def to_dict() -> Dict[str, Any]",
+        "params": [],
+        "returns": "Dict[str, Any]"
+      }
+    },
+    {
+      "id": "skilly_core/models.py:GraphEdge",
+      "label": "GraphEdge",
+      "type": "data_model",
+      "file_path": "skilly_core/models.py",
+      "line": 107,
+      "description": "Class GraphEdge (base)",
+      "importance_score": 0.02405,
+      "betweenness_centrality": 0.00107,
+      "in_degree": 25,
+      "out_degree": 1,
+      "cluster": "Skilly_core Domain",
+      "metadata": {
+        "bases": [],
+        "is_data_model": true
+      }
+    },
+    {
+      "id": "skilly_core/models.py:GraphEdge.to_dict",
+      "label": "GraphEdge.to_dict",
+      "type": "function",
+      "file_path": "skilly_core/models.py",
+      "line": 114,
+      "description": "Function GraphEdge.to_dict",
+      "importance_score": 0.023,
+      "betweenness_centrality": 0.0,
+      "in_degree": 2,
+      "out_degree": 0,
+      "cluster": "Skilly_core Domain",
+      "metadata": {
+        "is_async": false,
+        "signature": "def to_dict() -> Dict[str, Any]",
+        "params": [],
+        "returns": "Dict[str, Any]"
+      }
+    },
+    {
+      "id": "skilly_core/analyzer.py:ProjectAnalyzer.analyze",
+      "label": "ProjectAnalyzer.analyze",
+      "type": "function",
+      "file_path": "skilly_core/analyzer.py",
+      "line": 165,
+      "description": "Runs all extractors and graph algorithms to produce ProjectAnalysisResult.",
+      "importance_score": 0.01755,
+      "betweenness_centrality": 0.03487,
+      "in_degree": 20,
+      "out_degree": 19,
+      "cluster": "Skilly_core Domain",
+      "metadata": {
+        "is_async": false,
+        "signature": "def analyze() -> ProjectAnalysisResult",
+        "params": [],
+        "returns": "ProjectAnalysisResult"
+      }
+    },
+    {
+      "id": "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._rel",
+      "label": "ManifestExtractor._rel",
+      "type": "function",
+      "file_path": "skilly_core/extractors/manifest_extractor.py",
+      "line": 102,
+      "description": "Function ManifestExtractor._rel",
+      "importance_score": 0.01731,
+      "betweenness_centrality": 0.0,
+      "in_degree": 23,
+      "out_degree": 0,
+      "cluster": "Skilly_core Domain",
+      "metadata": {
+        "is_async": false,
+        "signature": "def _rel(path: Path) -> str",
+        "params": [
+          {
+            "name": "path",
+            "type": "Path"
+          }
+        ],
+        "returns": "str"
+      }
+    },
+    {
+      "id": "skilly_core/analyzer.py:ProjectAnalyzer",
+      "label": "ProjectAnalyzer",
+      "type": "class",
+      "file_path": "skilly_core/analyzer.py",
+      "line": 121,
+      "description": "Orchestrates whole-project capability extraction and knowledge graph synthesis.",
+      "importance_score": 0.0165,
+      "betweenness_centrality": 0.00754,
+      "in_degree": 20,
+      "out_degree": 8,
+      "cluster": "Skilly_core Domain",
+      "metadata": {
+        "bases": [],
+        "is_data_model": false
+      }
+    },
+    {
+      "id": "skilly_core/analyzer.py:ProjectAnalyzer.scan_files",
+      "label": "ProjectAnalyzer.scan_files",
+      "type": "function",
+      "file_path": "skilly_core/analyzer.py",
+      "line": 131,
+      "description": "Walks the directory and collects all relevant source and manifest files.",
+      "importance_score": 0.00924,
+      "betweenness_centrality": 0.00037,
+      "in_degree": 6,
+      "out_degree": 2,
+      "cluster": "Skilly_core Domain",
+      "metadata": {
+        "is_async": false,
+        "signature": "def scan_files() -> List[Path]",
+        "params": [],
+        "returns": "List[Path]"
+      }
+    },
+    {
+      "id": "file:skilly_core/models.py",
+      "label": "models.py",
+      "type": "file",
+      "file_path": "skilly_core/models.py",
+      "line": null,
+      "description": "Python source file models.py",
+      "importance_score": 0.00828,
+      "betweenness_centrality": 0.00372,
+      "in_degree": 19,
+      "out_degree": 19,
+      "cluster": "Skilly_core Domain",
+      "metadata": {
+        "lines": 193
+      }
+    },
+    {
+      "id": "skilly_core/config.py:SkillyConfig.from_dict",
+      "label": "SkillyConfig.from_dict",
+      "type": "function",
+      "file_path": "skilly_core/config.py",
+      "line": 107,
+      "description": "Function SkillyConfig.from_dict",
+      "importance_score": 0.00826,
+      "betweenness_centrality": 0.0,
+      "in_degree": 3,
+      "out_degree": 0,
+      "cluster": "Skilly_core Domain",
+      "metadata": {
+        "is_async": false,
+        "signature": "def from_dict(data: Dict[str, Any]) -> SkillyConfig",
+        "params": [
+          {
+            "name": "data",
+            "type": "Dict[str, Any]"
+          }
+        ],
+        "returns": "SkillyConfig"
+      }
+    },
+    {
+      "id": "skilly_core/cli.py:main",
+      "label": "main",
+      "type": "function",
+      "file_path": "skilly_core/cli.py",
+      "line": 59,
+      "description": "Function main",
+      "importance_score": 0.00821,
+      "betweenness_centrality": 0.0,
+      "in_degree": 4,
+      "out_degree": 8,
+      "cluster": "Skilly_core Domain",
+      "metadata": {
+        "is_async": false,
+        "signature": "def main(args: Optional[list])",
+        "params": [
+          {
+            "name": "args",
+            "type": "Optional[list]"
+          }
+        ],
+        "returns": null
+      }
+    },
+    {
+      "id": "skilly_core/analyzer.py:ProjectAnalyzer._load_gitignore",
+      "label": "ProjectAnalyzer._load_gitignore",
+      "type": "function",
+      "file_path": "skilly_core/analyzer.py",
+      "line": 510,
+      "description": "Function ProjectAnalyzer._load_gitignore",
+      "importance_score": 0.00798,
+      "betweenness_centrality": 0.0,
+      "in_degree": 3,
+      "out_degree": 0,
+      "cluster": "Skilly_core Domain",
+      "metadata": {
+        "is_async": false,
+        "signature": "def _load_gitignore() -> List[str]",
+        "params": [],
+        "returns": "List[str]"
+      }
+    },
+    {
+      "id": "skilly_core/analyzer.py:ProjectAnalyzer._is_ignored",
+      "label": "ProjectAnalyzer._is_ignored",
+      "type": "function",
+      "file_path": "skilly_core/analyzer.py",
+      "line": 523,
+      "description": "Function ProjectAnalyzer._is_ignored",
+      "importance_score": 0.00798,
+      "betweenness_centrality": 0.0,
+      "in_degree": 3,
+      "out_degree": 0,
+      "cluster": "Skilly_core Domain",
+      "metadata": {
+        "is_async": false,
+        "signature": "def _is_ignored(rel_path: Path, patterns: List[str]) -> bool",
+        "params": [
+          {
+            "name": "rel_path",
+            "type": "Path"
+          },
+          {
+            "name": "patterns",
+            "type": "List[str]"
+          }
+        ],
+        "returns": "bool"
+      }
+    }
+  ],
+  "clusters": {
+    "Skilly_core Domain": [
+      "file:tests/test_production.py",
+      "file:tests/test_v2_features.py",
+      "dep:sys",
+      "tests/test_ai_injector.py:test_ai_injector_fresh_files",
+      "file:skilly_core/cli.py",
+      "tests/test_ai_injector.py:test_analyzer_write_artifacts_respects_no_inject",
+      "skilly_core/generators/html_visualizer.py:HTMLVisualizer",
+      "skilly_core/injectors/ai_injector.py:AIInjector.build_directive",
+      "tests/test_production.py:test_python_relative_and_package_imports",
+      "file:skilly_core/injectors/ai_injector.py",
+      "dep:json",
+      "skilly_core/injectors/ai_injector.py:AIInjector.inject_all",
+      "dep:tempfile",
+      "tests/test_production.py:test_file_size_guard",
+      "file:scripts/stress_test.py",
+      "skilly_core/analyzer.py:ProjectAnalyzer",
+      "skilly_core/cli.py:main",
+      "file:skilly_core/__init__.py",
+      "skilly_core/__init__.py:analyze_project",
+      "file:skilly_core/injectors/__init__.py",
+      "skilly_core/config.py:SkillyConfig.from_dict",
+      "skilly_core/analyzer.py:ProjectAnalyzer.scan_files",
+      "skilly_core/injectors/ai_injector.py:AIInjector._inject_file",
+      "skilly_core/config.py:SkillyConfig.load",
+      "file:skilly_core/generators/graph_markdown_generator.py",
+      "tests/test_production.py:test_framework_detection_no_false_positives",
+      "dep:http",
+      "dep:pathlib",
+      "skilly_core/cli.py:_snapshot_mtimes",
+      "dep:os",
+      "dep:pytest",
+      "skilly_core/config.py:SkillyConfig",
+      "skilly_core/generators/skills_generator.py:SkillsGenerator.generate_json",
+      "dep:typing",
+      "tests/test_ai_injector.py:test_ai_injector_preserves_existing_user_content",
+      "tests/test_production.py:test_javascript_relative_import_edges",
+      "file:skilly.py",
+      "skilly_core/generators/graph_markdown_generator.py:GraphMarkdownGenerator.generate",
+      "tests/test_production.py:test_github_workflows_and_scripts_skills",
+      "skilly_core/config.py:SkillyConfig.to_dict",
+      "skilly_core/generators/skills_generator.py:SkillsGenerator.generate",
+      "skilly_core/injectors/ai_injector.py:AIInjector.__init__",
+      "dep:argparse",
+      "tests/test_production.py:test_ci_fail_on_cycles_cli",
+      "skilly_core/analyzer.py:ProjectAnalyzer._detect_frameworks",
+      "dep:__future__",
+      "skilly_core/cli.py:_run_watch_loop",
+      "file:skilly_core/generators/__init__.py",
+      "skilly_core/analyzer.py:ProjectAnalyzer._is_ignored",
+      "scripts/stress_test.py:run_stress_test",
+      "skilly_core/cli.py:print_banner",
+      "dep:fnmatch",
+      "skilly_core/generators/html_visualizer.py:HTMLVisualizer.generate",
+      "skilly_core/cli.py:_compute_baseline_diff",
+      "tests/test_v2_features.py:test_skills_json_and_cli_init_diff_and_doc_gate",
+      "tests/test_ai_injector.py:test_ai_injector_idempotency",
+      "skilly_core/injectors/ai_injector.py:AIInjector",
+      "tests/test_end_to_end.py:test_end_to_end_analysis",
+      "dep:concurrent",
+      "dep:webbrowser",
+      "file:skilly_core/analyzer.py",
+      "tests/test_v2_features.py:test_symbol_resolution_eliminates_builtin_noise",
+      "skilly_core/analyzer.py:ProjectAnalyzer._load_gitignore",
+      "tests/test_v2_features.py:test_pyproject_tool_skilly_config_loading",
+      "tests/test_production.py:test_gitignore_no_false_positive_substring_match",
+      "file:tests/test_ai_injector.py",
+      "dep:hashlib",
+      "tests/test_production.py:test_json_summary_flag",
+      "tests/test_production.py:test_skilly_config_defaults_and_overrides",
+      "tests/test_ai_injector.py:test_ai_injector_selective_targets",
+      "scripts/stress_test.py:generate_synthetic_workload",
+      "file:skilly_core/cache.py",
+      "tests/test_production.py:test_pep561_py_typed_exists",
+      "file:skilly_core/_version.py",
+      "skilly_core/generators/graph_markdown_generator.py:GraphMarkdownGenerator",
+      "tests/test_v2_features.py:test_custom_clusters_and_coupling_metrics",
+      "skilly_core/generators/skills_generator.py:SkillsGenerator",
+      "dep:threading",
+      "file:skilly_core/config.py",
+      "tests/test_v2_features.py:test_version_is_2_0_0",
+      "file:tests/test_end_to_end.py",
+      "file:skilly_core/generators/html_visualizer.py",
+      "file:skilly_core/generators/skills_generator.py",
+      "dep:tracemalloc",
+      "dep:time",
+      "skilly_core/analyzer.py:ProjectAnalyzer.write_artifacts",
+      "skilly_core/analyzer.py:ProjectAnalyzer.__init__",
+      "tests/test_v2_features.py:test_incremental_cache_hits_and_invalidation",
+      "skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor._analyze_go",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._rel",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._extract_exported_classes_and_types",
+      "file:tests/test_manifest_extractor.py",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_go_mod",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_gemfile",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor.extract",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_pubspec",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_skill_md",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_script_file",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_pyproject_toml",
+      "tests/test_manifest_extractor.py:test_manifest_extractor_package_json",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_docker",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_cargo_toml",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._detect_express_routes",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_cmake",
+      "file:skilly_core/extractors/manifest_extractor.py",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_build_gradle",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_setup_py",
+      "tests/test_production.py:test_simple_toml_parse_multiline_lists",
+      "skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor._analyze_java_kotlin",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_composer_json",
+      "skilly_core/models.py:Skill",
+      "skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor.extract",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._extract_exported_functions",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._simple_toml_parse",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_mix_exs",
+      "skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor",
+      "skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor._analyze_rust",
+      "tests/test_manifest_extractor.py:test_manifest_extractor_makefile_and_env",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_package_json",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_package_swift",
+      "tests/test_manifest_extractor.py:test_manifest_extractor_skill_md",
+      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor._regex_fallback_extract",
+      "skilly_core/models.py:GraphEdge",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_env_example",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_requirements_txt",
+      "file:skilly_core/extractors/polyglot_extractor.py",
+      "skilly_core/models.py:GraphNode",
+      "skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor._rel",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_github_workflows",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_pom_xml",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_makefile",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine.detect_orphan_files",
+      "file:tests/test_graph_engine.py",
+      "skilly_core/cache.py:AnalysisCache.compute_file_hash",
+      "dep:collections",
+      "tests/test_graph_engine.py:test_graph_engine_cycle_detection",
+      "skilly_core/cache.py:AnalysisCache",
+      "pyproject.toml",
+      "skilly_core/cache.py:AnalysisCache.__init__",
+      "dep:tree-sitter",
+      "dep:networkx",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine.build_graph",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine.compute_health_report",
+      "skilly_core/cache.py:AnalysisCache.store",
+      "dep:rich",
+      "tests/test_production.py:test_analysis_cache",
+      "skilly_core/analyzer.py:ProjectAnalyzer._resolve_graph_symbols",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine.compute_coupling_metrics",
+      "dep:tree-sitter-languages",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine.__init__",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine._detect_clusters",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine",
+      "skilly_core/analyzer.py:ProjectAnalyzer.analyze",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine._detect_cycles",
+      "skilly_core/cache.py:AnalysisCache._load",
+      "skilly_core/cache.py:AnalysisCache.save",
+      "file:skilly_core/graph_engine.py",
+      "tests/test_graph_engine.py:test_graph_engine_metrics_and_clusters",
+      "dep:enum",
+      "skilly_core/models.py:ProjectSummary",
+      "skilly_core/models.py:EdgeType",
+      "file:skilly_core/models.py",
+      "class:Enum",
+      "skilly_core/models.py:HealthReport",
+      "skilly_core/models.py:ProjectAnalysisResult.to_dict",
+      "skilly_core/models.py:GraphEdge.to_dict",
+      "dep:dataclasses",
+      "class:str",
+      "skilly_core/models.py:HealthReport.to_dict",
+      "skilly_core/models.py:Skill.to_dict",
+      "skilly_core/models.py:NodeType",
+      "skilly_core/models.py:GraphNode.to_dict",
+      "skilly_core/models.py:ProjectSummary.to_dict",
+      "skilly_core/models.py:SkillCategory",
+      "skilly_core/cache.py:AnalysisCache.get_cached",
+      "skilly_core/models.py:ProjectAnalysisResult",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._extract_calls",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._analyze_class",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._rel",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._is_dataclass_decorator",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._analyze_file_ast",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._detect_api_route",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._extract_return_annotation",
+      "tests/test_python_extractor.py:test_python_ast_extractor",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._extract_parameters",
+      "dep:ast",
+      "file:skilly_core/extractors/python_extractor.py",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._resolve_python_import",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._analyze_function",
+      "file:tests/test_python_extractor.py",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._detect_cli_command",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor.extract",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._analyze_content",
+      "skilly_core/extractors/base.py:BaseExtractor",
+      "file:tests/test_javascript_extractor.py",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor.extract",
+      "skilly_core/extractors/base.py:BaseExtractor.extract",
+      "class:ABC",
+      "file:skilly_core/extractors/__init__.py",
+      "skilly_core/extractors/base.py:BaseExtractor.__init__",
+      "file:skilly_core/extractors/base.py",
+      "file:skilly_core/extractors/javascript_extractor.py",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._rel",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._detect_nextjs_routes",
+      "dep:abc",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._extract_imports",
+      "tests/test_javascript_extractor.py:test_javascript_extractor",
+      "tests/test_universal_engine.py:test_universal_polyglot_extractor",
+      "tests/test_universal_engine.py:test_polyglot_project_analysis",
+      "file:tests/test_universal_engine.py",
+      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor.extract",
+      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor",
+      "file:skilly_core/extractors/universal_engine.py",
+      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor._rel",
+      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor._detect_route_in_surroundings",
+      "dep:re",
+      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor._get_parser",
+      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor._analyze_ts_tree",
+      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor.__init__"
+    ],
+    "Bin Domain": [
+      "dep:path",
+      "file:bin/skilly-node.js",
+      "dep:child_process",
+      "dep:fs",
+      "cmd:script:skilly-node_js",
+      "cmd:script:skilly_ps1"
+    ],
+    "Root Domain": [
+      "file:setup.py",
+      "dep:setuptools",
+      "file:install.sh",
+      "cmd:npm:start",
+      "cmd:npm:test",
+      "cmd:py_cli:skilly"
+    ],
+    ".github Domain": [
+      "cmd:workflow:generate_project_skills___knowledge_graph"
+    ],
+    "Scripts Domain": [
+      "cmd:script:stress_test_py"
+    ]
+  },
+  "skills": [
+    {
+      "id": "docker:compose:up",
+      "name": "docker compose up",
+      "category": "workflow",
+      "description": "Start containerized services defined in docker-compose",
+      "location": "docker-compose.yml",
+      "signature": null,
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "docker compose up -d",
+      "tags": [
+        "docker",
+        "compose",
+        "containers"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "docker:build",
+      "name": "docker build",
+      "category": "workflow",
+      "description": "Build Docker container image from Dockerfile",
+      "location": "Dockerfile",
+      "signature": null,
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "docker build -t app .",
+      "tags": [
+        "docker",
+        "container",
+        "build"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "npm:start",
+      "name": "npm run start",
+      "category": "command",
+      "description": "Run npm script 'start': `node ./bin/skilly-node.js`",
+      "location": "package.json:scripts.start",
+      "signature": "node ./bin/skilly-node.js",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "npm start",
+      "tags": [
+        "npm",
+        "script",
+        "start"
+      ],
+      "metadata": {
+        "command": "node ./bin/skilly-node.js",
+        "runner": "npm"
+      }
+    },
+    {
+      "id": "npm:test",
+      "name": "npm run test",
+      "category": "workflow",
+      "description": "Run npm script 'test': `python -m pytest tests/ -v`",
+      "location": "package.json:scripts.test",
+      "signature": "python -m pytest tests/ -v",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "npm test",
+      "tags": [
+        "npm",
+        "script",
+        "test"
+      ],
+      "metadata": {
+        "command": "python -m pytest tests/ -v",
+        "runner": "npm"
+      }
+    },
+    {
+      "id": "cli:skilly",
+      "name": "cli: skilly",
+      "category": "command",
+      "description": "Executable binary 'skilly' -> bin/skilly-node.js",
+      "location": "package.json:bin.skilly",
+      "signature": null,
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "npx skilly",
+      "tags": [
+        "cli",
+        "binary",
+        "skilly"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "cli:skilly-ai",
+      "name": "cli: skilly-ai",
+      "category": "command",
+      "description": "Executable binary 'skilly-ai' -> bin/skilly-node.js",
+      "location": "package.json:bin.skilly-ai",
+      "signature": null,
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "npx skilly-ai",
+      "tags": [
+        "cli",
+        "binary",
+        "skilly-ai"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "py_cli:skilly",
+      "name": "CLI: skilly",
+      "category": "command",
+      "description": "Console script entry point: skilly_core.cli:main",
+      "location": "pyproject.toml:scripts.skilly",
+      "signature": "skilly_core.cli:main",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "skilly --help",
+      "tags": [
+        "python",
+        "cli",
+        "skilly"
+      ],
+      "metadata": {
+        "entry_point": "skilly_core.cli:main"
+      }
+    },
+    {
+      "id": "workflow:generate_project_skills___knowledge_graph",
+      "name": "CI Workflow: Generate Project Skills & Knowledge Graph",
+      "category": "workflow",
+      "description": "GitHub Actions CI workflow defined in .github/workflows/skilly.yml",
+      "location": ".github/workflows/skilly.yml",
+      "signature": null,
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "gh workflow run skilly.yml",
+      "tags": [
+        "ci",
+        "github-actions",
+        "workflow"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "script:skilly-node_js",
+      "name": "Script: skilly-node.js",
+      "category": "command",
+      "description": "Executable project script at bin/skilly-node.js",
+      "location": "bin/skilly-node.js",
+      "signature": null,
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "node bin/skilly-node.js",
+      "tags": [
+        "script",
+        "js"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "script:skilly_ps1",
+      "name": "Script: skilly.ps1",
+      "category": "command",
+      "description": "Executable project script at bin/skilly.ps1",
+      "location": "bin/skilly.ps1",
+      "signature": null,
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "./bin/skilly.ps1",
+      "tags": [
+        "script",
+        "ps1"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "script:stress_test_py",
+      "name": "Script: stress_test.py",
+      "category": "command",
+      "description": "Executable project script at scripts/stress_test.py",
+      "location": "scripts/stress_test.py",
+      "signature": null,
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "python scripts/stress_test.py",
+      "tags": [
+        "script",
+        "py"
+      ],
+      "metadata": {}
+    },
+    {
+      "id": "skill:skilly_core/analyzer.py:ProjectAnalyzer",
+      "name": "ProjectAnalyzer",
+      "category": "domain_service",
+      "description": "Orchestrates whole-project capability extraction and knowledge graph synthesis.",
+      "location": "skilly_core/analyzer.py:121",
+      "signature": "class ProjectAnalyzer():",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.analyzer import ProjectAnalyzer\ninstance = ProjectAnalyzer()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [],
+        "docstring": "Orchestrates whole-project capability extraction and knowledge graph synthesis."
+      }
+    },
+    {
+      "id": "skill:skilly_core/analyzer.py:ProjectAnalyzer.scan_files",
+      "name": "ProjectAnalyzer.scan_files",
+      "category": "domain_service",
+      "description": "Walks the directory and collects all relevant source and manifest files.",
+      "location": "skilly_core/analyzer.py:131",
+      "signature": "def scan_files() -> List[Path]",
+      "parameters": [],
+      "return_type": "List[Path]",
+      "example_usage": "from skilly_core.analyzer import ProjectAnalyzer\ninstance = ProjectAnalyzer(...)\nresult = instance.scan_files(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Walks the directory and collects all relevant source and manifest files."
+      }
+    },
+    {
+      "id": "skill:skilly_core/analyzer.py:ProjectAnalyzer.analyze",
+      "name": "ProjectAnalyzer.analyze",
+      "category": "domain_service",
+      "description": "Runs all extractors and graph algorithms to produce ProjectAnalysisResult.",
+      "location": "skilly_core/analyzer.py:165",
+      "signature": "def analyze() -> ProjectAnalysisResult",
+      "parameters": [],
+      "return_type": "ProjectAnalysisResult",
+      "example_usage": "from skilly_core.analyzer import ProjectAnalyzer\ninstance = ProjectAnalyzer(...)\nresult = instance.analyze(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Runs all extractors and graph algorithms to produce ProjectAnalysisResult."
+      }
+    },
+    {
+      "id": "skill:skilly_core/analyzer.py:ProjectAnalyzer.write_artifacts",
+      "name": "ProjectAnalyzer.write_artifacts",
+      "category": "domain_service",
+      "description": "Generates and writes artifacts selectively to the output directory.",
+      "location": "skilly_core/analyzer.py:436",
+      "signature": "def write_artifacts(result: ProjectAnalysisResult, output_dir: Optional[Path | str], skills_file: str, graph_html_file: str, graph_json_file: str, graph_md_file: str, include_skills: bool, include_graph: bool, inject_ai: Optional[bool]) -> Dict[str, Path]",
+      "parameters": [
+        {
+          "name": "result",
+          "type": "ProjectAnalysisResult"
+        },
+        {
+          "name": "output_dir",
+          "type": "Optional[Path | str]"
+        },
+        {
+          "name": "skills_file",
+          "type": "str"
+        },
+        {
+          "name": "graph_html_file",
+          "type": "str"
+        },
+        {
+          "name": "graph_json_file",
+          "type": "str"
+        },
+        {
+          "name": "graph_md_file",
+          "type": "str"
+        },
+        {
+          "name": "include_skills",
+          "type": "bool"
+        },
+        {
+          "name": "include_graph",
+          "type": "bool"
+        },
+        {
+          "name": "inject_ai",
+          "type": "Optional[bool]"
+        }
+      ],
+      "return_type": "Dict[str, Path]",
+      "example_usage": "from skilly_core.analyzer import ProjectAnalyzer\ninstance = ProjectAnalyzer(...)\nresult = instance.write_artifacts(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Generates and writes artifacts selectively to the output directory."
+      }
+    },
+    {
+      "id": "skill:skilly_core/cache.py:AnalysisCache",
+      "name": "AnalysisCache",
+      "category": "domain_service",
+      "description": "Manages file hashes and cached extraction results.",
+      "location": "skilly_core/cache.py:25",
+      "signature": "class AnalysisCache():",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.cache import AnalysisCache\ninstance = AnalysisCache()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [],
+        "docstring": "Manages file hashes and cached extraction results."
+      }
+    },
+    {
+      "id": "skill:skilly_core/cache.py:AnalysisCache.compute_file_hash",
+      "name": "AnalysisCache.compute_file_hash",
+      "category": "domain_service",
+      "description": "Computes fast SHA256 of file contents.",
+      "location": "skilly_core/cache.py:55",
+      "signature": "def compute_file_hash(path: Path) -> str",
+      "parameters": [
+        {
+          "name": "path",
+          "type": "Path"
+        }
+      ],
+      "return_type": "str",
+      "example_usage": "from skilly_core.cache import AnalysisCache\ninstance = AnalysisCache(...)\nresult = instance.compute_file_hash(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Computes fast SHA256 of file contents."
+      }
+    },
+    {
+      "id": "skill:skilly_core/cache.py:AnalysisCache.get_cached",
+      "name": "AnalysisCache.get_cached",
+      "category": "domain_service",
+      "description": "Returns cached extraction if file hash matches.",
+      "location": "skilly_core/cache.py:66",
+      "signature": "def get_cached(rel_path: str, current_hash: str) -> Optional[Tuple[List[Skill], List[GraphNode], List[GraphEdge]]]",
+      "parameters": [
+        {
+          "name": "rel_path",
+          "type": "str"
+        },
+        {
+          "name": "current_hash",
+          "type": "str"
+        }
+      ],
+      "return_type": "Optional[Tuple[List[Skill], List[GraphNode], List[GraphEdge]]]",
+      "example_usage": "from skilly_core.cache import AnalysisCache\ninstance = AnalysisCache(...)\nresult = instance.get_cached(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Returns cached extraction if file hash matches."
+      }
+    },
+    {
+      "id": "skill:skilly_core/cache.py:AnalysisCache.store",
+      "name": "AnalysisCache.store",
+      "category": "domain_service",
+      "description": "Stores extracted results for file.",
+      "location": "skilly_core/cache.py:124",
+      "signature": "def store(rel_path: str, file_hash: str, skills: List[Skill], nodes: List[GraphNode], edges: List[GraphEdge])",
+      "parameters": [
+        {
+          "name": "rel_path",
+          "type": "str"
+        },
+        {
+          "name": "file_hash",
+          "type": "str"
+        },
+        {
+          "name": "skills",
+          "type": "List[Skill]"
+        },
+        {
+          "name": "nodes",
+          "type": "List[GraphNode]"
+        },
+        {
+          "name": "edges",
+          "type": "List[GraphEdge]"
+        }
+      ],
+      "return_type": null,
+      "example_usage": "from skilly_core.cache import AnalysisCache\ninstance = AnalysisCache(...)\nresult = instance.store(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Stores extracted results for file."
+      }
+    },
+    {
+      "id": "skill:skilly_core/cli.py:print_banner",
+      "name": "print_banner",
+      "category": "core_function",
+      "description": "Function `print_banner` in skilly_core/cli.py",
+      "location": "skilly_core/cli.py:44",
+      "signature": "def print_banner()",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.cli import print_banner\nresult = print_banner(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/cli.py:main",
+      "name": "main",
+      "category": "core_function",
+      "description": "Function `main` in skilly_core/cli.py",
+      "location": "skilly_core/cli.py:59",
+      "signature": "def main(args: Optional[list])",
+      "parameters": [
+        {
+          "name": "args",
+          "type": "Optional[list]"
+        }
+      ],
+      "return_type": null,
+      "example_usage": "from skilly_core.cli import main\nresult = main(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/config.py:SkillyConfig",
+      "name": "SkillyConfig",
+      "category": "data_model",
+      "description": "Production configuration options for Skilly.",
+      "location": "skilly_core/config.py:21",
+      "signature": "class SkillyConfig():",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.config import SkillyConfig\ninstance = SkillyConfig()",
+      "tags": [
+        "python",
+        "class",
+        "model"
+      ],
+      "metadata": {
+        "bases": [],
+        "docstring": "Production configuration options for Skilly."
+      }
+    },
+    {
+      "id": "skill:skilly_core/config.py:SkillyConfig.load",
+      "name": "SkillyConfig.load",
+      "category": "domain_service",
+      "description": "Loads configuration from project root, pyproject.toml [tool.skilly], or explicit path.",
+      "location": "skilly_core/config.py:63",
+      "signature": "def load(project_root: Path | str, explicit_config_path: Optional[str]) -> SkillyConfig",
+      "parameters": [
+        {
+          "name": "project_root",
+          "type": "Path | str"
+        },
+        {
+          "name": "explicit_config_path",
+          "type": "Optional[str]"
+        }
+      ],
+      "return_type": "SkillyConfig",
+      "example_usage": "from skilly_core.config import SkillyConfig\ninstance = SkillyConfig(...)\nresult = instance.load(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Loads configuration from project root, pyproject.toml [tool.skilly], or explicit path."
+      }
+    },
+    {
+      "id": "skill:skilly_core/graph_engine.py:KnowledgeGraphEngine",
+      "name": "KnowledgeGraphEngine",
+      "category": "domain_service",
+      "description": "Constructs and analyzes the project knowledge graph.",
+      "location": "skilly_core/graph_engine.py:14",
+      "signature": "class KnowledgeGraphEngine():",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.graph_engine import KnowledgeGraphEngine\ninstance = KnowledgeGraphEngine()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [],
+        "docstring": "Constructs and analyzes the project knowledge graph."
+      }
+    },
+    {
+      "id": "skill:skilly_core/graph_engine.py:KnowledgeGraphEngine.build_graph",
+      "name": "KnowledgeGraphEngine.build_graph",
+      "category": "domain_service",
+      "description": "Builds the graph, calculates PageRank and metrics, clusters nodes,",
+      "location": "skilly_core/graph_engine.py:22",
+      "signature": "def build_graph(nodes: List[GraphNode], edges: List[GraphEdge], custom_clusters: Optional[Dict[str, str]]) -> Tuple[List[GraphNode], List[GraphEdge], Dict[str, List[str]], List[GraphNode], List[List[str]]]",
+      "parameters": [
+        {
+          "name": "nodes",
+          "type": "List[GraphNode]"
+        },
+        {
+          "name": "edges",
+          "type": "List[GraphEdge]"
+        },
+        {
+          "name": "custom_clusters",
+          "type": "Optional[Dict[str, str]]"
+        }
+      ],
+      "return_type": "Tuple[List[GraphNode], List[GraphEdge], Dict[str, List[str]], List[GraphNode], List[List[str]]]",
+      "example_usage": "from skilly_core.graph_engine import KnowledgeGraphEngine\ninstance = KnowledgeGraphEngine(...)\nresult = instance.build_graph(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Builds the graph, calculates PageRank and metrics, clusters nodes,\nand identifies architectural hubs and circular dependencies."
+      }
+    },
+    {
+      "id": "skill:skilly_core/graph_engine.py:KnowledgeGraphEngine.compute_health_report",
+      "name": "KnowledgeGraphEngine.compute_health_report",
+      "category": "domain_service",
+      "description": "Computes architectural health, acyclic integrity, and documentation quality.",
+      "location": "skilly_core/graph_engine.py:221",
+      "signature": "def compute_health_report(skills: list, clusters: dict, cycles: list)",
+      "parameters": [
+        {
+          "name": "skills",
+          "type": "list"
+        },
+        {
+          "name": "clusters",
+          "type": "dict"
+        },
+        {
+          "name": "cycles",
+          "type": "list"
+        }
+      ],
+      "return_type": null,
+      "example_usage": "from skilly_core.graph_engine import KnowledgeGraphEngine\ninstance = KnowledgeGraphEngine(...)\nresult = instance.compute_health_report(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Computes architectural health, acyclic integrity, and documentation quality."
+      }
+    },
+    {
+      "id": "skill:skilly_core/graph_engine.py:KnowledgeGraphEngine.detect_orphan_files",
+      "name": "KnowledgeGraphEngine.detect_orphan_files",
+      "category": "domain_service",
+      "description": "Identify source files that have zero inbound references and expose no entrypoints.",
+      "location": "skilly_core/graph_engine.py:261",
+      "signature": "def detect_orphan_files() -> List[str]",
+      "parameters": [],
+      "return_type": "List[str]",
+      "example_usage": "from skilly_core.graph_engine import KnowledgeGraphEngine\ninstance = KnowledgeGraphEngine(...)\nresult = instance.detect_orphan_files(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Identify source files that have zero inbound references and expose no entrypoints."
+      }
+    },
+    {
+      "id": "skill:skilly_core/graph_engine.py:KnowledgeGraphEngine.compute_coupling_metrics",
+      "name": "KnowledgeGraphEngine.compute_coupling_metrics",
+      "category": "domain_service",
+      "description": "Compute graph-wide coupling and blast-radius metrics.",
+      "location": "skilly_core/graph_engine.py:298",
+      "signature": "def compute_coupling_metrics() -> Dict[str, Any]",
+      "parameters": [],
+      "return_type": "Dict[str, Any]",
+      "example_usage": "from skilly_core.graph_engine import KnowledgeGraphEngine\ninstance = KnowledgeGraphEngine(...)\nresult = instance.compute_coupling_metrics(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Compute graph-wide coupling and blast-radius metrics."
+      }
+    },
+    {
+      "id": "skill:skilly_core/models.py:SkillCategory",
+      "name": "SkillCategory",
+      "category": "domain_service",
+      "description": "Service / component 'SkillCategory'",
+      "location": "skilly_core/models.py:12",
+      "signature": "class SkillCategory(str, Enum):",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.models import SkillCategory\ninstance = SkillCategory()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [
+          "str",
+          "Enum"
+        ],
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/models.py:NodeType",
+      "name": "NodeType",
+      "category": "domain_service",
+      "description": "Service / component 'NodeType'",
+      "location": "skilly_core/models.py:22",
+      "signature": "class NodeType(str, Enum):",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.models import NodeType\ninstance = NodeType()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [
+          "str",
+          "Enum"
+        ],
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/models.py:EdgeType",
+      "name": "EdgeType",
+      "category": "domain_service",
+      "description": "Service / component 'EdgeType'",
+      "location": "skilly_core/models.py:34",
+      "signature": "class EdgeType(str, Enum):",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.models import EdgeType\ninstance = EdgeType()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [
+          "str",
+          "Enum"
+        ],
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/models.py:Skill",
+      "name": "Skill",
+      "category": "data_model",
+      "description": "Data model / schema 'Skill'",
+      "location": "skilly_core/models.py:45",
+      "signature": "class Skill():",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.models import Skill\ninstance = Skill()",
+      "tags": [
+        "python",
+        "class",
+        "model"
+      ],
+      "metadata": {
+        "bases": [],
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/models.py:GraphNode",
+      "name": "GraphNode",
+      "category": "data_model",
+      "description": "Data model / schema 'GraphNode'",
+      "location": "skilly_core/models.py:75",
+      "signature": "class GraphNode():",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.models import GraphNode\ninstance = GraphNode()",
+      "tags": [
+        "python",
+        "class",
+        "model"
+      ],
+      "metadata": {
+        "bases": [],
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/models.py:GraphEdge",
+      "name": "GraphEdge",
+      "category": "data_model",
+      "description": "Data model / schema 'GraphEdge'",
+      "location": "skilly_core/models.py:107",
+      "signature": "class GraphEdge():",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.models import GraphEdge\ninstance = GraphEdge()",
+      "tags": [
+        "python",
+        "class",
+        "model"
+      ],
+      "metadata": {
+        "bases": [],
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/models.py:ProjectSummary",
+      "name": "ProjectSummary",
+      "category": "data_model",
+      "description": "Data model / schema 'ProjectSummary'",
+      "location": "skilly_core/models.py:125",
+      "signature": "class ProjectSummary():",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.models import ProjectSummary\ninstance = ProjectSummary()",
+      "tags": [
+        "python",
+        "class",
+        "model"
+      ],
+      "metadata": {
+        "bases": [],
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/models.py:HealthReport",
+      "name": "HealthReport",
+      "category": "data_model",
+      "description": "Data model / schema 'HealthReport'",
+      "location": "skilly_core/models.py:151",
+      "signature": "class HealthReport():",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.models import HealthReport\ninstance = HealthReport()",
+      "tags": [
+        "python",
+        "class",
+        "model"
+      ],
+      "metadata": {
+        "bases": [],
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/models.py:ProjectAnalysisResult",
+      "name": "ProjectAnalysisResult",
+      "category": "data_model",
+      "description": "Data model / schema 'ProjectAnalysisResult'",
+      "location": "skilly_core/models.py:171",
+      "signature": "class ProjectAnalysisResult():",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.models import ProjectAnalysisResult\ninstance = ProjectAnalysisResult()",
+      "tags": [
+        "python",
+        "class",
+        "model"
+      ],
+      "metadata": {
+        "bases": [],
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/__init__.py:analyze_project",
+      "name": "analyze_project",
+      "category": "core_function",
+      "description": "Convenience function to analyze a project directory.",
+      "location": "skilly_core/__init__.py:11",
+      "signature": "def analyze_project(target_dir: str) -> ProjectAnalysisResult",
+      "parameters": [
+        {
+          "name": "target_dir",
+          "type": "str"
+        }
+      ],
+      "return_type": "ProjectAnalysisResult",
+      "example_usage": "from skilly_core.__init__ import analyze_project\nresult = analyze_project(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Convenience function to analyze a project directory."
+      }
+    },
+    {
+      "id": "skill:skilly_core/extractors/base.py:BaseExtractor",
+      "name": "BaseExtractor",
+      "category": "domain_service",
+      "description": "Abstract base class for static context and AST extractors.",
+      "location": "skilly_core/extractors/base.py:11",
+      "signature": "class BaseExtractor(ABC):",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.extractors.base import BaseExtractor\ninstance = BaseExtractor()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [
+          "ABC"
+        ],
+        "docstring": "Abstract base class for static context and AST extractors."
+      }
+    },
+    {
+      "id": "skill:skilly_core/extractors/base.py:BaseExtractor.extract",
+      "name": "BaseExtractor.extract",
+      "category": "domain_service",
+      "description": "Analyze files and return extracted skills, knowledge graph nodes, and edges.",
+      "location": "skilly_core/extractors/base.py:18",
+      "signature": "def extract(file_paths: List[Path]) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]",
+      "parameters": [
+        {
+          "name": "file_paths",
+          "type": "List[Path]"
+        }
+      ],
+      "return_type": "Tuple[List[Skill], List[GraphNode], List[GraphEdge]]",
+      "example_usage": "from skilly_core.extractors.base import BaseExtractor\ninstance = BaseExtractor(...)\nresult = instance.extract(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Analyze files and return extracted skills, knowledge graph nodes, and edges.\nMust be purely deterministic and use zero LLM inference."
+      }
+    },
+    {
+      "id": "skill:skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor",
+      "name": "JavaScriptExtractor",
+      "category": "domain_service",
+      "description": "Analyzes JS/TS files for skills, exports, API routes, and dependency graphs.",
+      "location": "skilly_core/extractors/javascript_extractor.py:24",
+      "signature": "class JavaScriptExtractor(BaseExtractor):",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.extractors.javascript_extractor import JavaScriptExtractor\ninstance = JavaScriptExtractor()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [
+          "BaseExtractor"
+        ],
+        "docstring": "Analyzes JS/TS files for skills, exports, API routes, and dependency graphs."
+      }
+    },
+    {
+      "id": "skill:skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor.extract",
+      "name": "JavaScriptExtractor.extract",
+      "category": "domain_service",
+      "description": "Function `JavaScriptExtractor.extract` in skilly_core/extractors/javascript_extractor.py",
+      "location": "skilly_core/extractors/javascript_extractor.py:27",
+      "signature": "def extract(file_paths: List[Path]) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]",
+      "parameters": [
+        {
+          "name": "file_paths",
+          "type": "List[Path]"
+        }
+      ],
+      "return_type": "Tuple[List[Skill], List[GraphNode], List[GraphEdge]]",
+      "example_usage": "from skilly_core.extractors.javascript_extractor import JavaScriptExtractor\ninstance = JavaScriptExtractor(...)\nresult = instance.extract(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/extractors/manifest_extractor.py:ManifestExtractor",
+      "name": "ManifestExtractor",
+      "category": "domain_service",
+      "description": "Parses project manifests, scripts, build configs, and environment templates.",
+      "location": "skilly_core/extractors/manifest_extractor.py:25",
+      "signature": "class ManifestExtractor(BaseExtractor):",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.extractors.manifest_extractor import ManifestExtractor\ninstance = ManifestExtractor()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [
+          "BaseExtractor"
+        ],
+        "docstring": "Parses project manifests, scripts, build configs, and environment templates."
+      }
+    },
+    {
+      "id": "skill:skilly_core/extractors/manifest_extractor.py:ManifestExtractor.extract",
+      "name": "ManifestExtractor.extract",
+      "category": "domain_service",
+      "description": "Function `ManifestExtractor.extract` in skilly_core/extractors/manifest_extractor.py",
+      "location": "skilly_core/extractors/manifest_extractor.py:28",
+      "signature": "def extract(file_paths: List[Path]) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]",
+      "parameters": [
+        {
+          "name": "file_paths",
+          "type": "List[Path]"
+        }
+      ],
+      "return_type": "Tuple[List[Skill], List[GraphNode], List[GraphEdge]]",
+      "example_usage": "from skilly_core.extractors.manifest_extractor import ManifestExtractor\ninstance = ManifestExtractor(...)\nresult = instance.extract(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor",
+      "name": "PolyglotExtractor",
+      "category": "domain_service",
+      "description": "Analyzes Go, Rust, Java, and C# files for skills, exports, and relationships.",
+      "location": "skilly_core/extractors/polyglot_extractor.py:14",
+      "signature": "class PolyglotExtractor(BaseExtractor):",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.extractors.polyglot_extractor import PolyglotExtractor\ninstance = PolyglotExtractor()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [
+          "BaseExtractor"
+        ],
+        "docstring": "Analyzes Go, Rust, Java, and C# files for skills, exports, and relationships."
+      }
+    },
+    {
+      "id": "skill:skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor.extract",
+      "name": "PolyglotExtractor.extract",
+      "category": "domain_service",
+      "description": "Function `PolyglotExtractor.extract` in skilly_core/extractors/polyglot_extractor.py",
+      "location": "skilly_core/extractors/polyglot_extractor.py:17",
+      "signature": "def extract(file_paths: List[Path]) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]",
+      "parameters": [
+        {
+          "name": "file_paths",
+          "type": "List[Path]"
+        }
+      ],
+      "return_type": "Tuple[List[Skill], List[GraphNode], List[GraphEdge]]",
+      "example_usage": "from skilly_core.extractors.polyglot_extractor import PolyglotExtractor\ninstance = PolyglotExtractor(...)\nresult = instance.extract(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/extractors/python_extractor.py:PythonASTExtractor",
+      "name": "PythonASTExtractor",
+      "category": "domain_service",
+      "description": "Analyzes Python files for skills, AST symbols, API routes, and relationships.",
+      "location": "skilly_core/extractors/python_extractor.py:44",
+      "signature": "class PythonASTExtractor(BaseExtractor):",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.extractors.python_extractor import PythonASTExtractor\ninstance = PythonASTExtractor()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [
+          "BaseExtractor"
+        ],
+        "docstring": "Analyzes Python files for skills, AST symbols, API routes, and relationships."
+      }
+    },
+    {
+      "id": "skill:skilly_core/extractors/python_extractor.py:PythonASTExtractor.extract",
+      "name": "PythonASTExtractor.extract",
+      "category": "domain_service",
+      "description": "Function `PythonASTExtractor.extract` in skilly_core/extractors/python_extractor.py",
+      "location": "skilly_core/extractors/python_extractor.py:47",
+      "signature": "def extract(file_paths: List[Path]) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]",
+      "parameters": [
+        {
+          "name": "file_paths",
+          "type": "List[Path]"
+        }
+      ],
+      "return_type": "Tuple[List[Skill], List[GraphNode], List[GraphEdge]]",
+      "example_usage": "from skilly_core.extractors.python_extractor import PythonASTExtractor\ninstance = PythonASTExtractor(...)\nresult = instance.extract(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor",
+      "name": "UniversalPolyglotExtractor",
+      "category": "domain_service",
+      "description": "Universal AST and semantic extractor supporting 50+ programming languages.",
+      "location": "skilly_core/extractors/universal_engine.py:72",
+      "signature": "class UniversalPolyglotExtractor(BaseExtractor):",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.extractors.universal_engine import UniversalPolyglotExtractor\ninstance = UniversalPolyglotExtractor()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [
+          "BaseExtractor"
+        ],
+        "docstring": "Universal AST and semantic extractor supporting 50+ programming languages.\nExtracts functions, classes, data models, routes, and call/import graphs."
+      }
+    },
+    {
+      "id": "skill:skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor.extract",
+      "name": "UniversalPolyglotExtractor.extract",
+      "category": "domain_service",
+      "description": "Function `UniversalPolyglotExtractor.extract` in skilly_core/extractors/universal_engine.py",
+      "location": "skilly_core/extractors/universal_engine.py:94",
+      "signature": "def extract(file_paths: List[Path]) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]",
+      "parameters": [
+        {
+          "name": "file_paths",
+          "type": "List[Path]"
+        }
+      ],
+      "return_type": "Tuple[List[Skill], List[GraphNode], List[GraphEdge]]",
+      "example_usage": "from skilly_core.extractors.universal_engine import UniversalPolyglotExtractor\ninstance = UniversalPolyglotExtractor(...)\nresult = instance.extract(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/generators/graph_markdown_generator.py:GraphMarkdownGenerator",
+      "name": "GraphMarkdownGenerator",
+      "category": "domain_service",
+      "description": "Generates knowledge_graph.md from graph analysis results.",
+      "location": "skilly_core/generators/graph_markdown_generator.py:11",
+      "signature": "class GraphMarkdownGenerator():",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.generators.graph_markdown_generator import GraphMarkdownGenerator\ninstance = GraphMarkdownGenerator()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [],
+        "docstring": "Generates knowledge_graph.md from graph analysis results."
+      }
+    },
+    {
+      "id": "skill:skilly_core/generators/graph_markdown_generator.py:GraphMarkdownGenerator.generate",
+      "name": "GraphMarkdownGenerator.generate",
+      "category": "domain_service",
+      "description": "Function `GraphMarkdownGenerator.generate` in skilly_core/generators/graph_markdown_generator.py",
+      "location": "skilly_core/generators/graph_markdown_generator.py:14",
+      "signature": "def generate(result: ProjectAnalysisResult) -> str",
+      "parameters": [
+        {
+          "name": "result",
+          "type": "ProjectAnalysisResult"
+        }
+      ],
+      "return_type": "str",
+      "example_usage": "from skilly_core.generators.graph_markdown_generator import GraphMarkdownGenerator\ninstance = GraphMarkdownGenerator(...)\nresult = instance.generate(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/generators/html_visualizer.py:HTMLVisualizer",
+      "name": "HTMLVisualizer",
+      "category": "domain_service",
+      "description": "Renders a visual knowledge graph visualization.",
+      "location": "skilly_core/generators/html_visualizer.py:13",
+      "signature": "class HTMLVisualizer():",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.generators.html_visualizer import HTMLVisualizer\ninstance = HTMLVisualizer()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [],
+        "docstring": "Renders a visual knowledge graph visualization."
+      }
+    },
+    {
+      "id": "skill:skilly_core/generators/html_visualizer.py:HTMLVisualizer.generate",
+      "name": "HTMLVisualizer.generate",
+      "category": "domain_service",
+      "description": "Function `HTMLVisualizer.generate` in skilly_core/generators/html_visualizer.py",
+      "location": "skilly_core/generators/html_visualizer.py:16",
+      "signature": "def generate(result: ProjectAnalysisResult) -> str",
+      "parameters": [
+        {
+          "name": "result",
+          "type": "ProjectAnalysisResult"
+        }
+      ],
+      "return_type": "str",
+      "example_usage": "from skilly_core.generators.html_visualizer import HTMLVisualizer\ninstance = HTMLVisualizer(...)\nresult = instance.generate(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/generators/skills_generator.py:SkillsGenerator",
+      "name": "SkillsGenerator",
+      "category": "domain_service",
+      "description": "Generates skills.md and skills.json documentation from extracted project analysis.",
+      "location": "skilly_core/generators/skills_generator.py:14",
+      "signature": "class SkillsGenerator():",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.generators.skills_generator import SkillsGenerator\ninstance = SkillsGenerator()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [],
+        "docstring": "Generates skills.md and skills.json documentation from extracted project analysis."
+      }
+    },
+    {
+      "id": "skill:skilly_core/generators/skills_generator.py:SkillsGenerator.generate_json",
+      "name": "SkillsGenerator.generate_json",
+      "category": "domain_service",
+      "description": "Generates machine-readable skills.json manifest.",
+      "location": "skilly_core/generators/skills_generator.py:17",
+      "signature": "def generate_json(result: ProjectAnalysisResult) -> str",
+      "parameters": [
+        {
+          "name": "result",
+          "type": "ProjectAnalysisResult"
+        }
+      ],
+      "return_type": "str",
+      "example_usage": "from skilly_core.generators.skills_generator import SkillsGenerator\ninstance = SkillsGenerator(...)\nresult = instance.generate_json(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Generates machine-readable skills.json manifest."
+      }
+    },
+    {
+      "id": "skill:skilly_core/generators/skills_generator.py:SkillsGenerator.generate",
+      "name": "SkillsGenerator.generate",
+      "category": "domain_service",
+      "description": "Function `SkillsGenerator.generate` in skilly_core/generators/skills_generator.py",
+      "location": "skilly_core/generators/skills_generator.py:33",
+      "signature": "def generate(result: ProjectAnalysisResult) -> str",
+      "parameters": [
+        {
+          "name": "result",
+          "type": "ProjectAnalysisResult"
+        }
+      ],
+      "return_type": "str",
+      "example_usage": "from skilly_core.generators.skills_generator import SkillsGenerator\ninstance = SkillsGenerator(...)\nresult = instance.generate(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": ""
+      }
+    },
+    {
+      "id": "skill:skilly_core/injectors/ai_injector.py:AIInjector",
+      "name": "AIInjector",
+      "category": "domain_service",
+      "description": "Manages injection of Skilly capabilities into AI assistant instruction files.",
+      "location": "skilly_core/injectors/ai_injector.py:29",
+      "signature": "class AIInjector():",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.injectors.ai_injector import AIInjector\ninstance = AIInjector()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [],
+        "docstring": "Manages injection of Skilly capabilities into AI assistant instruction files."
+      }
+    },
+    {
+      "id": "skill:skilly_core/injectors/ai_injector.py:AIInjector.build_directive",
+      "name": "AIInjector.build_directive",
+      "category": "domain_service",
+      "description": "Build the structured AI guidance block.",
+      "location": "skilly_core/injectors/ai_injector.py:38",
+      "signature": "def build_directive(result: ProjectAnalysisResult) -> str",
+      "parameters": [
+        {
+          "name": "result",
+          "type": "ProjectAnalysisResult"
+        }
+      ],
+      "return_type": "str",
+      "example_usage": "from skilly_core.injectors.ai_injector import AIInjector\ninstance = AIInjector(...)\nresult = instance.build_directive(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Build the structured AI guidance block."
+      }
+    },
+    {
+      "id": "skill:skilly_core/injectors/ai_injector.py:AIInjector.inject_all",
+      "name": "AIInjector.inject_all",
+      "category": "domain_service",
+      "description": "Inject Skilly context into all enabled AI coding assistants.",
+      "location": "skilly_core/injectors/ai_injector.py:104",
+      "signature": "def inject_all(target_dir: Path, result: ProjectAnalysisResult) -> Dict[str, Path]",
+      "parameters": [
+        {
+          "name": "target_dir",
+          "type": "Path"
+        },
+        {
+          "name": "result",
+          "type": "ProjectAnalysisResult"
+        }
+      ],
+      "return_type": "Dict[str, Path]",
+      "example_usage": "from skilly_core.injectors.ai_injector import AIInjector\ninstance = AIInjector(...)\nresult = instance.inject_all(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Inject Skilly context into all enabled AI coding assistants.\nReturns dict of {tool_name: path_to_file}."
+      }
+    }
+  ]
+}

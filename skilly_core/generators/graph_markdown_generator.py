@@ -19,22 +19,34 @@ class GraphMarkdownGenerator:
         lines.append("> Structural and semantic topology extracted deterministically via AST and import graphs.\n")
 
         # Key Metrics
-        lines.append("## 📈 Graph Metrics")
+        lines.append("## Graph Metrics")
         lines.append(f"- **Total Entities (Nodes)**: `{len(result.nodes)}`")
         lines.append(f"- **Total Relationships (Edges)**: `{len(result.edges)}`")
         lines.append(f"- **Architectural Clusters**: `{len(result.clusters)}`")
-        lines.append(f"- **Circular Dependency Cycles**: `{len(result.circular_dependencies)}`\n")
+        lines.append(f"- **Circular Dependency Cycles**: `{len(result.circular_dependencies)}`")
+        if result.coupling_metrics:
+            cm = result.coupling_metrics
+            lines.append(f"- **Graph Density**: `{cm.get('density', 0)}` | **Avg Fan-In/Out**: `{cm.get('avg_fan_in', 0)} / {cm.get('avg_fan_out', 0)}`")
+        lines.append("")
 
         # Circular Dependencies Warning
         if result.circular_dependencies:
-            lines.append("### ⚠️ Circular Dependencies Detected")
+            lines.append("### Circular Dependencies Detected")
             lines.append("The following circular reference cycles were identified in the codebase:\n")
             for cycle in result.circular_dependencies:
-                cycle_str = " ➔ ".join(f"`{c}`" for c in cycle + [cycle[0]])
+                cycle_str = " -> ".join(f"`{c}`" for c in cycle + [cycle[0]])
                 lines.append(f"- {cycle_str}")
             lines.append("")
         else:
             lines.append("**No circular dependency cycles detected.** Codebase dependency graph is acyclic.\n")
+
+        if result.orphan_files:
+            lines.append("### Unreferenced Source Files (Potential Dead Code / Entrypoints)")
+            for of in result.orphan_files[:15]:
+                lines.append(f"- `{of}`")
+            if len(result.orphan_files) > 15:
+                lines.append(f"- _...and {len(result.orphan_files) - 15} more_")
+            lines.append("")
 
         # Architectural Clusters / Subdomains
         lines.append("## Architectural Clusters & Subdomains\n")
@@ -75,13 +87,14 @@ class GraphMarkdownGenerator:
         lines.append("```\n")
 
         # Top Central Architectural Hubs
-        lines.append("## Central Architectural Hubs (PageRank)\n")
-        lines.append("| Rank | Symbol / Module | Type | PageRank | In-Degree | Out-Degree | Impact / Blast Radius |")
-        lines.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
+        lines.append("## Central Architectural Hubs (PageRank & Betweenness)\n")
+        lines.append("| Rank | Symbol / Module | Type | PageRank | Betweenness | In-Degree | Out-Degree | Impact / Blast Radius |")
+        lines.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
         for idx, hub in enumerate(result.hubs, 1):
             impact = "Critical Choke Point" if hub.in_degree > 3 else "High Importance"
             score_fmt = f"{hub.importance_score:.4f}"
-            lines.append(f"| #{idx} | `{hub.label}` | `{hub.type.value}` | `{score_fmt}` | `{hub.in_degree}` | `{hub.out_degree}` | {impact} |")
+            betw_fmt = f"{getattr(hub, 'betweenness_centrality', 0.0):.4f}"
+            lines.append(f"| #{idx} | `{hub.label}` | `{hub.type.value}` | `{score_fmt}` | `{betw_fmt}` | `{hub.in_degree}` | `{hub.out_degree}` | {impact} |")
         lines.append("")
 
         # Detailed Relationships Breakdown

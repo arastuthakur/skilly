@@ -10,10 +10,11 @@ import argparse
 import json
 import os
 import sys
+import time
 import webbrowser
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
-from typing import Optional
+from typing import Any, Dict, Optional
 
 # Ensure UTF-8 output encoding on Windows consoles
 if hasattr(sys.stdout, "reconfigure"):
@@ -68,6 +69,7 @@ def main(args: Optional[list] = None):
     )
     parser.add_argument(
         "-o",
+        "--output",
         "--output-dir",
         dest="output_dir",
         default=None,
@@ -85,11 +87,27 @@ def main(args: Optional[list] = None):
         help="Port for local server when using --serve (default: 8765)",
     )
     parser.add_argument(
+        "--watch",
+        action="store_true",
+        help="Watch target directory for file changes and regenerate artifacts automatically",
+    )
+    parser.add_argument(
+        "--diff",
+        dest="diff_baseline",
+        default=None,
+        help="Compare current analysis against a baseline skills.json or knowledge_graph.json",
+    )
+    parser.add_argument(
+        "--init",
+        action="store_true",
+        help="Initialize a starter .skilly.json configuration file in the target directory",
+    )
+    parser.add_argument(
         "-c",
         "--config",
         dest="config_path",
         default=None,
-        help="Path to .skilly.json or .skilly.yaml configuration file",
+        help="Path to .skilly.json, .skilly.yaml, or pyproject.toml configuration file",
     )
     parser.add_argument(
         "--fail-on-grade",
@@ -101,6 +119,13 @@ def main(args: Optional[list] = None):
         "--fail-on-cycles",
         action="store_true",
         help="Fail (exit code 2) if circular dependency cycles are detected",
+    )
+    parser.add_argument(
+        "--fail-on-doc-coverage",
+        dest="fail_on_doc_coverage",
+        type=float,
+        default=None,
+        help="Fail (exit code 2) if documentation coverage percentage is below threshold",
     )
     parser.add_argument(
         "--no-cache",
@@ -121,7 +146,7 @@ def main(args: Optional[list] = None):
     parser.add_argument(
         "--skills-only",
         action="store_true",
-        help="Generate only skills.md",
+        help="Generate only skills.md and skills.json",
     )
     parser.add_argument(
         "--graph-only",
@@ -154,6 +179,11 @@ def main(args: Optional[list] = None):
         help="Run silently without progress banners",
     )
     parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Show extended diagnostics such as orphan files and coupling metrics",
+    )
+    parser.add_argument(
         "-v",
         "--version",
         action="version",
@@ -173,6 +203,26 @@ def main(args: Optional[list] = None):
 
     # Load enterprise config
     from skilly_core.config import SkillyConfig
+
+    # Handle --init before running analysis
+    if parsed_args.init:
+        cfg_out = target_path / ".skilly.json"
+        if cfg_out.exists():
+            msg = f".skilly.json already exists at: {cfg_out}"
+            if HAVE_RICH:
+                console.print(f"[yellow]{msg}[/yellow]")
+            else:
+                print(msg)
+            return
+        starter = SkillyConfig()
+        cfg_out.write_text(json.dumps(starter.to_dict(), indent=2) + "\n", encoding="utf-8")
+        msg = f"[OK] Created starter configuration at: {cfg_out}"
+        if HAVE_RICH:
+            console.print(f"[bold green]{msg}[/bold green]")
+        else:
+            print(msg)
+        return
+
     config = SkillyConfig.load(target_path, explicit_config_path=parsed_args.config_path)
     if parsed_args.no_cache:
         config.use_cache = False
@@ -182,6 +232,8 @@ def main(args: Optional[list] = None):
         config.fail_on_grade = parsed_args.fail_on_grade
     if parsed_args.fail_on_cycles:
         config.fail_on_cycles = True
+    if parsed_args.fail_on_doc_coverage is not None:
+        config.min_doc_coverage = parsed_args.fail_on_doc_coverage
     if parsed_args.no_inject_ai:
         config.inject_ai = False
     elif parsed_args.inject_ai:
@@ -211,6 +263,11 @@ def main(args: Optional[list] = None):
     else:
         result = analyzer.analyze()
 
+    # Compute optional architectural diff against baseline BEFORE overwriting artifacts
+    diff_report: Optional[Dict[str, Any]] = None
+    if parsed_args.diff_baseline:
+        diff_report = _compute_baseline_diff(Path(parsed_args.diff_baseline).resolve(), result)
+
     # Determine what to write
     out_dir = Path(parsed_args.output_dir).resolve() if parsed_args.output_dir else target_path
 
@@ -225,7 +282,7 @@ def main(args: Optional[list] = None):
     ai_artifacts = {k[3:]: v for k, v in written.items() if k.startswith("ai:")}
 
     # Output Summary Table
-    if not parsed_args.quiet:
+    if not parsed_args.quiet and not parsed_args.json_summary:
         summary = result.summary
         if HAVE_RICH:
             table = Table(title="[bold cyan]Analysis & Graph Summary[/bold cyan]", border_style="dim")
@@ -247,7 +304,23 @@ def main(args: Optional[list] = None):
             else:
                 table.add_row("Circular References", "[green]None (Acyclic)[/green]")
 
+            if parsed_args.verbose:
+                cm = result.coupling_metrics or {}
+                table.add_row("Coupling Density", f"{cm.get('density', 0)} (avg fan-in {cm.get('avg_fan_in', 0)}, fan-out {cm.get('avg_fan_out', 0)})")
+                table.add_row("Orphan Source Files", f"{len(result.orphan_files)}")
+
             console.print(table)
+
+            if diff_report:
+                console.print("\n[bold cyan][DIFF] Architectural Delta vs Baseline:[/bold cyan]")
+                console.print(
+                    f"  * Skills: {diff_report['skills_delta']:+d} "
+                    f"(+{len(diff_report['skills_added'])} / -{len(diff_report['skills_removed'])})"
+                )
+                console.print(f"  * Graph Nodes: {diff_report['nodes_delta']:+d} | Edges: {diff_report['edges_delta']:+d}")
+                if diff_report.get("health_score_delta") is not None:
+                    console.print(f"  * Health Score Delta: {diff_report['health_score_delta']:+d}")
+
             console.print("\n[bold green][OK] Successfully Generated Core Artifacts:[/bold green]")
             for key, path in core_artifacts.items():
                 console.print(f"  * [bold cyan]{path.name}[/bold cyan] -> [dim]{path}[/dim]")
@@ -257,12 +330,14 @@ def main(args: Optional[list] = None):
                 for tool_name, path in ai_artifacts.items():
                     console.print(f"  * [bold white]{tool_name}[/bold white] -> [dim]{path}[/dim]")
 
-            console.print("\n[dim]Synthesized by Skilly[/dim]")
+            console.print(f"\n[dim]Synthesized by Skilly v{__version__}[/dim]")
         else:
             print("\nAnalysis Summary:")
             print(f"- Files Scanned: {summary.total_files}")
             print(f"- Skills Cataloged: {len(result.skills)}")
             print(f"- Knowledge Graph: {summary.total_nodes} nodes, {summary.total_edges} edges")
+            if diff_report:
+                print(f"- Diff vs Baseline: nodes {diff_report['nodes_delta']:+d}, edges {diff_report['edges_delta']:+d}, skills {diff_report['skills_delta']:+d}")
             print("\nGenerated Artifacts:")
             for key, path in core_artifacts.items():
                 print(f"  * {path.name} -> {path}")
@@ -270,20 +345,36 @@ def main(args: Optional[list] = None):
                 print("\nInjected AI Assistant Instructions:")
                 for tool_name, path in ai_artifacts.items():
                     print(f"  * {tool_name} -> {path}")
-            print("\nSynthesized by Skilly")
+            print(f"\nSynthesized by Skilly v{__version__}")
 
     # Output JSON summary if requested (e.g. for CI pipelines or scripts)
     if parsed_args.json_summary:
         payload = {
+            "version": __version__,
             "summary": result.summary.to_dict(),
             "health": result.health.to_dict(),
+            "coupling_metrics": result.coupling_metrics,
+            "orphan_files": result.orphan_files,
             "artifacts": {k: str(v) for k, v in written.items()},
         }
+        if diff_report is not None:
+            payload["diff"] = diff_report
         print(json.dumps(payload, indent=2))
 
     # CI Quality Gate Check
     if config.fail_on_cycles and result.circular_dependencies:
         msg = f"CI Quality Gate Failed: {len(result.circular_dependencies)} circular dependency cycles detected."
+        if HAVE_RICH:
+            console.print(f"\n[bold red][FAIL][/bold red] {msg}")
+        else:
+            print(f"\n[FAIL] {msg}", file=sys.stderr)
+        sys.exit(2)
+
+    if config.min_doc_coverage > 0 and result.health.doc_coverage_percent < config.min_doc_coverage:
+        msg = (
+            f"CI Quality Gate Failed: Documentation coverage {result.health.doc_coverage_percent:.1f}% "
+            f"is below required {config.min_doc_coverage:.1f}%."
+        )
         if HAVE_RICH:
             console.print(f"\n[bold red][FAIL][/bold red] {msg}")
         else:
@@ -303,6 +394,11 @@ def main(args: Optional[list] = None):
             else:
                 print(f"\n[FAIL] {msg}", file=sys.stderr)
             sys.exit(2)
+
+    # Handle --watch mode
+    if parsed_args.watch:
+        _run_watch_loop(analyzer, out_dir, parsed_args, config)
+        return
 
     # Handle --serve
     if parsed_args.serve and "graph_html" in written:
@@ -333,6 +429,105 @@ def main(args: Optional[list] = None):
                 console.print("\n[yellow]Server stopped.[/yellow]")
             else:
                 print("\nServer stopped.")
+
+
+def _compute_baseline_diff(baseline_path: Path, current_result: Any) -> Dict[str, Any]:
+    """Compare current analysis result against a baseline JSON artifact."""
+    if not baseline_path.is_file():
+        return {
+            "error": f"Baseline file not found: {baseline_path}",
+            "skills_delta": 0,
+            "nodes_delta": 0,
+            "edges_delta": 0,
+            "skills_added": [],
+            "skills_removed": [],
+        }
+    try:
+        base_data = json.loads(baseline_path.read_text(encoding="utf-8", errors="ignore"))
+    except Exception as exc:
+        return {
+            "error": f"Failed to parse baseline JSON: {exc}",
+            "skills_delta": 0,
+            "nodes_delta": 0,
+            "edges_delta": 0,
+            "skills_added": [],
+            "skills_removed": [],
+        }
+
+    base_summary = base_data.get("summary") or base_data.get("project") or {}
+    base_skills_raw = base_data.get("skills", [])
+    base_skill_ids = {s.get("id") for s in base_skills_raw if isinstance(s, dict) and s.get("id")}
+    curr_skill_ids = {s.id for s in current_result.skills}
+
+    added = sorted(curr_skill_ids - base_skill_ids) if base_skill_ids else []
+    removed = sorted(base_skill_ids - curr_skill_ids) if base_skill_ids else []
+
+    base_total_skills = base_summary.get("total_skills", len(base_skill_ids))
+    base_total_nodes = base_summary.get("total_nodes", len(base_data.get("nodes", [])))
+    base_total_edges = base_summary.get("total_edges", len(base_data.get("edges", [])))
+    base_health_score = (base_data.get("health") or {}).get("score")
+
+    return {
+        "baseline": str(baseline_path),
+        "skills_delta": len(current_result.skills) - base_total_skills,
+        "nodes_delta": current_result.summary.total_nodes - base_total_nodes,
+        "edges_delta": current_result.summary.total_edges - base_total_edges,
+        "health_score_delta": (
+            current_result.health.score - base_health_score if base_health_score is not None else None
+        ),
+        "cycles_delta": len(current_result.circular_dependencies) - len(base_data.get("circular_dependencies", [])),
+        "skills_added": added,
+        "skills_removed": removed,
+    }
+
+
+def _snapshot_mtimes(analyzer: ProjectAnalyzer) -> Dict[str, int]:
+    """Capture mtime_ns snapshot of all tracked source files."""
+    snap: Dict[str, int] = {}
+    for p in analyzer.scan_files():
+        try:
+            snap[str(p)] = p.stat().st_mtime_ns
+        except Exception:
+            pass
+    return snap
+
+
+def _run_watch_loop(analyzer: ProjectAnalyzer, out_dir: Path, parsed_args: Any, config: Any) -> None:
+    """Poll project files and regenerate artifacts on detected changes."""
+    interval = max(0.5, float(getattr(config, "watch_interval", 1.5)))
+    if not parsed_args.quiet:
+        msg = f"[WATCH] Watching {analyzer.target_dir} every {interval:.1f}s (Ctrl+C to stop)..."
+        if HAVE_RICH:
+            console.print(f"\n[bold cyan]{msg}[/bold cyan]")
+        else:
+            print(f"\n{msg}")
+
+    last_snap = _snapshot_mtimes(analyzer)
+    try:
+        while True:
+            time.sleep(interval)
+            curr_snap = _snapshot_mtimes(analyzer)
+            if curr_snap != last_snap:
+                last_snap = curr_snap
+                result = analyzer.analyze()
+                if parsed_args.skills_only:
+                    analyzer.write_artifacts(result, output_dir=out_dir, include_skills=True, include_graph=False)
+                elif parsed_args.graph_only:
+                    analyzer.write_artifacts(result, output_dir=out_dir, include_skills=False, include_graph=True)
+                else:
+                    analyzer.write_artifacts(result, output_dir=out_dir, include_skills=True, include_graph=True)
+                if not parsed_args.quiet:
+                    msg = f"[WATCH] Regenerated artifacts ({len(result.skills)} skills, {result.summary.total_nodes} nodes)."
+                    if HAVE_RICH:
+                        console.print(f"[green]{msg}[/green]")
+                    else:
+                        print(msg)
+    except KeyboardInterrupt:
+        if not parsed_args.quiet:
+            if HAVE_RICH:
+                console.print("\n[yellow]Watch stopped.[/yellow]")
+            else:
+                print("\nWatch stopped.")
 
 
 if __name__ == "__main__":

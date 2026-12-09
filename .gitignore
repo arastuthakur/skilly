@@ -40,6 +40,7 @@ tests/fixtures/**/CODEX.md
 tests/fixtures/**/AGENTS.md
 tests/fixtures/**/GEMINI.md
 tests/fixtures/**/skills.md
+tests/fixtures/**/skills.json
 tests/fixtures/**/knowledge_graph.*
 
 # Environments

@@ -80,6 +80,7 @@ class GraphNode:
     line: Optional[int] = None
     description: Optional[str] = None
     importance_score: float = 0.0  # PageRank score
+    betweenness_centrality: float = 0.0  # Bottleneck / bridge centrality
     in_degree: int = 0
     out_degree: int = 0
     cluster: Optional[str] = None
@@ -94,6 +95,7 @@ class GraphNode:
             "line": self.line,
             "description": self.description,
             "importance_score": round(self.importance_score, 5),
+            "betweenness_centrality": round(self.betweenness_centrality, 5),
             "in_degree": self.in_degree,
             "out_degree": self.out_degree,
             "cluster": self.cluster or "default",
@@ -175,3 +177,17 @@ class ProjectAnalysisResult:
     hubs: List[GraphNode] = field(default_factory=list)
     circular_dependencies: List[List[str]] = field(default_factory=list)
     health: HealthReport = field(default_factory=HealthReport)
+    orphan_files: List[str] = field(default_factory=list)
+    coupling_metrics: Dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "summary": self.summary.to_dict(),
+            "health": self.health.to_dict(),
+            "skills": [s.to_dict() for s in self.skills],
+            "hubs": [h.to_dict() for h in self.hubs],
+            "clusters": self.clusters,
+            "circular_dependencies": self.circular_dependencies,
+            "orphan_files": self.orphan_files,
+            "coupling_metrics": self.coupling_metrics,
+        }

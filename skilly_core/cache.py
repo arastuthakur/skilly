@@ -19,26 +19,34 @@ from skilly_core.models import (
 )
 
 
+CACHE_VERSION = "2.0.0"
+
+
 class AnalysisCache:
     """Manages file hashes and cached extraction results."""
 
     def __init__(self, cache_dir: Path | str):
         self.cache_dir = Path(cache_dir).resolve()
         self.cache_file = self.cache_dir / "extraction_cache.json"
-        self._cache_data: Dict[str, Any] = {}
+        self._cache_data: Dict[str, Any] = {"_meta": {"version": CACHE_VERSION}}
         self._load()
 
     def _load(self):
         if self.cache_file.exists():
             try:
                 content = self.cache_file.read_text(encoding="utf-8", errors="ignore")
-                self._cache_data = json.loads(content)
+                loaded = json.loads(content)
+                if isinstance(loaded, dict) and loaded.get("_meta", {}).get("version") == CACHE_VERSION:
+                    self._cache_data = loaded
+                else:
+                    self._cache_data = {"_meta": {"version": CACHE_VERSION}}
             except Exception:
-                self._cache_data = {}
+                self._cache_data = {"_meta": {"version": CACHE_VERSION}}
 
     def save(self):
         try:
             self.cache_dir.mkdir(parents=True, exist_ok=True)
+            self._cache_data["_meta"] = {"version": CACHE_VERSION}
             self.cache_file.write_text(json.dumps(self._cache_data, indent=2), encoding="utf-8")
         except Exception:
             pass

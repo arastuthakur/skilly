@@ -235,9 +235,9 @@ class JavaScriptExtractor(BaseExtractor):
         nodes = []
         edges = []
 
-        # Matches: app.get('/api/users', ...), router.post('/login', ...)
+        # Matches: app.get('/api/users', ...), router.post('/login', ...), fastify.get('/health', ...)
         route_pattern = re.compile(
-            r"(?:app|router)\.(get|post|put|delete|patch)\s*\(\s*['\"]([^'\"]+)['\"]",
+            r"(?:app|router|fastify|server|hono)\.(get|post|put|delete|patch)\s*\(\s*['\"]([^'\"]+)['\"]",
             re.IGNORECASE,
         )
 
@@ -375,7 +375,16 @@ class JavaScriptExtractor(BaseExtractor):
             if is_test:
                 continue
 
-            desc = f"Class {cls_name}" + (f" extending {base_cls}" if base_cls else "")
+            jsdoc_desc = ""
+            if jsdoc_raw:
+                cleaned_lines = [
+                    re.sub(r"^\s*\*?\s?", "", l).strip()
+                    for l in jsdoc_raw.splitlines()
+                    if not l.strip().startswith("@") and re.sub(r"^\s*\*?\s?", "", l).strip()
+                ]
+                jsdoc_desc = " ".join(cleaned_lines)
+
+            desc = jsdoc_desc or (f"Class {cls_name}" + (f" extending {base_cls}" if base_cls else ""))
             cls_id = f"{rel_path}:{cls_name}"
 
             skills.append(

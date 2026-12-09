@@ -1,8 +1,8 @@
 ---
 project: "skilly-ai"
-total_skills: 57
+total_skills: 60
 languages: ['PowerShell', 'Shell', 'HTML', 'Python', 'JavaScript']
-frameworks: ['Docker']
+frameworks: ['Docker', 'Pytest']
 generator: "skilly (deterministic LLM-free AST analyzer)"
 ---
 
@@ -15,13 +15,13 @@ generator: "skilly (deterministic LLM-free AST analyzer)"
 | Metric | Count / Detail |
 | :--- | :--- |
 | **Architecture Health Grade** | `A+` (100/100 - Grade A+ (100/100): Acyclic architecture with high integrity.) |
-| **Primary Languages** | PowerShell (2 files), Shell (1 files), HTML (1 files), Python (31 files), JavaScript (1 files) |
-| **Frameworks / Tooling** | Docker |
-| **Total Skills Cataloged** | `57` |
-| **Knowledge Graph Entities** | `439 nodes, 1319 edges` |
+| **Primary Languages** | PowerShell (2 files), Shell (1 file), HTML (1 file), Python (33 files), JavaScript (1 file) |
+| **Frameworks / Tooling** | Docker, Pytest |
+| **Total Skills Cataloged** | `60` |
+| **Knowledge Graph Entities** | `236 nodes, 727 edges` |
 | **Runnable Commands & Workflows** | `11` |
 | **API Endpoints** | `0` |
-| **Domain Services & Models** | `43` |
+| **Domain Services & Models** | `46` |
 
 ## Table of Contents
 - [1. Runnable Commands & CLI Workflows](#1-runnable-commands--cli-workflows)
@@ -93,7 +93,7 @@ _No REST, GraphQL, or HTTP endpoint handlers detected._
 
 ### `ProjectAnalyzer`
 - **Role**: Orchestrates whole-project capability extraction and knowledge graph synthesis.
-- **Location**: [`skilly_core/analyzer.py:120`](skilly_core/analyzer.py:120)
+- **Location**: [`skilly_core/analyzer.py:121`](skilly_core/analyzer.py:121)
 - **Signature**: `class ProjectAnalyzer():`
 ```python
 from skilly_core.analyzer import ProjectAnalyzer
@@ -102,34 +102,37 @@ instance = ProjectAnalyzer()
 
 ### `ProjectAnalyzer.scan_files`
 - **Role**: Walks the directory and collects all relevant source and manifest files.
-- **Location**: [`skilly_core/analyzer.py:130`](skilly_core/analyzer.py:130)
+- **Location**: [`skilly_core/analyzer.py:131`](skilly_core/analyzer.py:131)
 - **Signature**: `def scan_files() -> List[Path]`
 ```python
-from skilly_core.analyzer import scan_files
-result = scan_files(...)
+from skilly_core.analyzer import ProjectAnalyzer
+instance = ProjectAnalyzer(...)
+result = instance.scan_files(...)
 ```
 
 ### `ProjectAnalyzer.analyze`
 - **Role**: Runs all extractors and graph algorithms to produce ProjectAnalysisResult.
-- **Location**: [`skilly_core/analyzer.py:164`](skilly_core/analyzer.py:164)
+- **Location**: [`skilly_core/analyzer.py:165`](skilly_core/analyzer.py:165)
 - **Signature**: `def analyze() -> ProjectAnalysisResult`
 ```python
-from skilly_core.analyzer import analyze
-result = analyze(...)
+from skilly_core.analyzer import ProjectAnalyzer
+instance = ProjectAnalyzer(...)
+result = instance.analyze(...)
 ```
 
 ### `ProjectAnalyzer.write_artifacts`
 - **Role**: Generates and writes artifacts selectively to the output directory.
-- **Location**: [`skilly_core/analyzer.py:290`](skilly_core/analyzer.py:290)
+- **Location**: [`skilly_core/analyzer.py:436`](skilly_core/analyzer.py:436)
 - **Signature**: `def write_artifacts(result: ProjectAnalysisResult, output_dir: Optional[Path | str], skills_file: str, graph_html_file: str, graph_json_file: str, graph_md_file: str, include_skills: bool, include_graph: bool, inject_ai: Optional[bool]) -> Dict[str, Path]`
 ```python
-from skilly_core.analyzer import write_artifacts
-result = write_artifacts(...)
+from skilly_core.analyzer import ProjectAnalyzer
+instance = ProjectAnalyzer(...)
+result = instance.write_artifacts(...)
 ```
 
 ### `AnalysisCache`
 - **Role**: Manages file hashes and cached extraction results.
-- **Location**: [`skilly_core/cache.py:22`](skilly_core/cache.py:22)
+- **Location**: [`skilly_core/cache.py:25`](skilly_core/cache.py:25)
 - **Signature**: `class AnalysisCache():`
 ```python
 from skilly_core.cache import AnalysisCache
@@ -138,38 +141,42 @@ instance = AnalysisCache()
 
 ### `AnalysisCache.compute_file_hash`
 - **Role**: Computes fast SHA256 of file contents.
-- **Location**: [`skilly_core/cache.py:47`](skilly_core/cache.py:47)
+- **Location**: [`skilly_core/cache.py:55`](skilly_core/cache.py:55)
 - **Signature**: `def compute_file_hash(path: Path) -> str`
 ```python
-from skilly_core.cache import compute_file_hash
-result = compute_file_hash(...)
+from skilly_core.cache import AnalysisCache
+instance = AnalysisCache(...)
+result = instance.compute_file_hash(...)
 ```
 
 ### `AnalysisCache.get_cached`
 - **Role**: Returns cached extraction if file hash matches.
-- **Location**: [`skilly_core/cache.py:58`](skilly_core/cache.py:58)
+- **Location**: [`skilly_core/cache.py:66`](skilly_core/cache.py:66)
 - **Signature**: `def get_cached(rel_path: str, current_hash: str) -> Optional[Tuple[List[Skill], List[GraphNode], List[GraphEdge]]]`
 ```python
-from skilly_core.cache import get_cached
-result = get_cached(...)
+from skilly_core.cache import AnalysisCache
+instance = AnalysisCache(...)
+result = instance.get_cached(...)
 ```
 
 ### `AnalysisCache.store`
 - **Role**: Stores extracted results for file.
-- **Location**: [`skilly_core/cache.py:116`](skilly_core/cache.py:116)
+- **Location**: [`skilly_core/cache.py:124`](skilly_core/cache.py:124)
 - **Signature**: `def store(rel_path: str, file_hash: str, skills: List[Skill], nodes: List[GraphNode], edges: List[GraphEdge])`
 ```python
-from skilly_core.cache import store
-result = store(...)
+from skilly_core.cache import AnalysisCache
+instance = AnalysisCache(...)
+result = instance.store(...)
 ```
 
 ### `SkillyConfig.load`
-- **Role**: Loads configuration from project root or explicit path with sensible defaults.
-- **Location**: [`skilly_core/config.py:58`](skilly_core/config.py:58)
+- **Role**: Loads configuration from project root, pyproject.toml [tool.skilly], or explicit path.
+- **Location**: [`skilly_core/config.py:63`](skilly_core/config.py:63)
 - **Signature**: `def load(project_root: Path | str, explicit_config_path: Optional[str]) -> SkillyConfig`
 ```python
-from skilly_core.config import load
-result = load(...)
+from skilly_core.config import SkillyConfig
+instance = SkillyConfig(...)
+result = instance.load(...)
 ```
 
 ### `KnowledgeGraphEngine`
@@ -184,19 +191,41 @@ instance = KnowledgeGraphEngine()
 ### `KnowledgeGraphEngine.build_graph`
 - **Role**: Builds the graph, calculates PageRank and metrics, clusters nodes,
 - **Location**: [`skilly_core/graph_engine.py:22`](skilly_core/graph_engine.py:22)
-- **Signature**: `def build_graph(nodes: List[GraphNode], edges: List[GraphEdge]) -> Tuple[List[GraphNode], List[GraphEdge], Dict[str, List[str]], List[GraphNode], List[List[str]]]`
+- **Signature**: `def build_graph(nodes: List[GraphNode], edges: List[GraphEdge], custom_clusters: Optional[Dict[str, str]]) -> Tuple[List[GraphNode], List[GraphEdge], Dict[str, List[str]], List[GraphNode], List[List[str]]]`
 ```python
-from skilly_core.graph_engine import build_graph
-result = build_graph(...)
+from skilly_core.graph_engine import KnowledgeGraphEngine
+instance = KnowledgeGraphEngine(...)
+result = instance.build_graph(...)
 ```
 
 ### `KnowledgeGraphEngine.compute_health_report`
 - **Role**: Computes architectural health, acyclic integrity, and documentation quality.
-- **Location**: [`skilly_core/graph_engine.py:180`](skilly_core/graph_engine.py:180)
+- **Location**: [`skilly_core/graph_engine.py:221`](skilly_core/graph_engine.py:221)
 - **Signature**: `def compute_health_report(skills: list, clusters: dict, cycles: list)`
 ```python
-from skilly_core.graph_engine import compute_health_report
-result = compute_health_report(...)
+from skilly_core.graph_engine import KnowledgeGraphEngine
+instance = KnowledgeGraphEngine(...)
+result = instance.compute_health_report(...)
+```
+
+### `KnowledgeGraphEngine.detect_orphan_files`
+- **Role**: Identify source files that have zero inbound references and expose no entrypoints.
+- **Location**: [`skilly_core/graph_engine.py:261`](skilly_core/graph_engine.py:261)
+- **Signature**: `def detect_orphan_files() -> List[str]`
+```python
+from skilly_core.graph_engine import KnowledgeGraphEngine
+instance = KnowledgeGraphEngine(...)
+result = instance.detect_orphan_files(...)
+```
+
+### `KnowledgeGraphEngine.compute_coupling_metrics`
+- **Role**: Compute graph-wide coupling and blast-radius metrics.
+- **Location**: [`skilly_core/graph_engine.py:298`](skilly_core/graph_engine.py:298)
+- **Signature**: `def compute_coupling_metrics() -> Dict[str, Any]`
+```python
+from skilly_core.graph_engine import KnowledgeGraphEngine
+instance = KnowledgeGraphEngine(...)
+result = instance.compute_coupling_metrics(...)
 ```
 
 ### `SkillCategory`
@@ -240,8 +269,9 @@ instance = BaseExtractor()
 - **Location**: [`skilly_core/extractors/base.py:18`](skilly_core/extractors/base.py:18)
 - **Signature**: `def extract(file_paths: List[Path]) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]`
 ```python
-from skilly_core.extractors.base import extract
-result = extract(...)
+from skilly_core.extractors.base import BaseExtractor
+instance = BaseExtractor(...)
+result = instance.extract(...)
 ```
 
 ### `JavaScriptExtractor`
@@ -258,8 +288,9 @@ instance = JavaScriptExtractor()
 - **Location**: [`skilly_core/extractors/javascript_extractor.py:27`](skilly_core/extractors/javascript_extractor.py:27)
 - **Signature**: `def extract(file_paths: List[Path]) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]`
 ```python
-from skilly_core.extractors.javascript_extractor import extract
-result = extract(...)
+from skilly_core.extractors.javascript_extractor import JavaScriptExtractor
+instance = JavaScriptExtractor(...)
+result = instance.extract(...)
 ```
 
 ### `ManifestExtractor`
@@ -276,8 +307,9 @@ instance = ManifestExtractor()
 - **Location**: [`skilly_core/extractors/manifest_extractor.py:28`](skilly_core/extractors/manifest_extractor.py:28)
 - **Signature**: `def extract(file_paths: List[Path]) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]`
 ```python
-from skilly_core.extractors.manifest_extractor import extract
-result = extract(...)
+from skilly_core.extractors.manifest_extractor import ManifestExtractor
+instance = ManifestExtractor(...)
+result = instance.extract(...)
 ```
 
 ### `PolyglotExtractor`
@@ -294,13 +326,14 @@ instance = PolyglotExtractor()
 - **Location**: [`skilly_core/extractors/polyglot_extractor.py:17`](skilly_core/extractors/polyglot_extractor.py:17)
 - **Signature**: `def extract(file_paths: List[Path]) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]`
 ```python
-from skilly_core.extractors.polyglot_extractor import extract
-result = extract(...)
+from skilly_core.extractors.polyglot_extractor import PolyglotExtractor
+instance = PolyglotExtractor(...)
+result = instance.extract(...)
 ```
 
 ### `PythonASTExtractor`
 - **Role**: Analyzes Python files for skills, AST symbols, API routes, and relationships.
-- **Location**: [`skilly_core/extractors/python_extractor.py:16`](skilly_core/extractors/python_extractor.py:16)
+- **Location**: [`skilly_core/extractors/python_extractor.py:44`](skilly_core/extractors/python_extractor.py:44)
 - **Signature**: `class PythonASTExtractor(BaseExtractor):`
 ```python
 from skilly_core.extractors.python_extractor import PythonASTExtractor
@@ -309,11 +342,12 @@ instance = PythonASTExtractor()
 
 ### `PythonASTExtractor.extract`
 - **Role**: Function `PythonASTExtractor.extract` in skilly_core/extractors/python_extractor.py
-- **Location**: [`skilly_core/extractors/python_extractor.py:19`](skilly_core/extractors/python_extractor.py:19)
+- **Location**: [`skilly_core/extractors/python_extractor.py:47`](skilly_core/extractors/python_extractor.py:47)
 - **Signature**: `def extract(file_paths: List[Path]) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]`
 ```python
-from skilly_core.extractors.python_extractor import extract
-result = extract(...)
+from skilly_core.extractors.python_extractor import PythonASTExtractor
+instance = PythonASTExtractor(...)
+result = instance.extract(...)
 ```
 
 ### `UniversalPolyglotExtractor`
@@ -330,8 +364,9 @@ instance = UniversalPolyglotExtractor()
 - **Location**: [`skilly_core/extractors/universal_engine.py:94`](skilly_core/extractors/universal_engine.py:94)
 - **Signature**: `def extract(file_paths: List[Path]) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]`
 ```python
-from skilly_core.extractors.universal_engine import extract
-result = extract(...)
+from skilly_core.extractors.universal_engine import UniversalPolyglotExtractor
+instance = UniversalPolyglotExtractor(...)
+result = instance.extract(...)
 ```
 
 ### `GraphMarkdownGenerator`
@@ -348,8 +383,9 @@ instance = GraphMarkdownGenerator()
 - **Location**: [`skilly_core/generators/graph_markdown_generator.py:14`](skilly_core/generators/graph_markdown_generator.py:14)
 - **Signature**: `def generate(result: ProjectAnalysisResult) -> str`
 ```python
-from skilly_core.generators.graph_markdown_generator import generate
-result = generate(...)
+from skilly_core.generators.graph_markdown_generator import GraphMarkdownGenerator
+instance = GraphMarkdownGenerator(...)
+result = instance.generate(...)
 ```
 
 ### `HTMLVisualizer`
@@ -366,26 +402,38 @@ instance = HTMLVisualizer()
 - **Location**: [`skilly_core/generators/html_visualizer.py:16`](skilly_core/generators/html_visualizer.py:16)
 - **Signature**: `def generate(result: ProjectAnalysisResult) -> str`
 ```python
-from skilly_core.generators.html_visualizer import generate
-result = generate(...)
+from skilly_core.generators.html_visualizer import HTMLVisualizer
+instance = HTMLVisualizer(...)
+result = instance.generate(...)
 ```
 
 ### `SkillsGenerator`
-- **Role**: Generates the skills.md documentation from extracted project analysis.
-- **Location**: [`skilly_core/generators/skills_generator.py:12`](skilly_core/generators/skills_generator.py:12)
+- **Role**: Generates skills.md and skills.json documentation from extracted project analysis.
+- **Location**: [`skilly_core/generators/skills_generator.py:14`](skilly_core/generators/skills_generator.py:14)
 - **Signature**: `class SkillsGenerator():`
 ```python
 from skilly_core.generators.skills_generator import SkillsGenerator
 instance = SkillsGenerator()
 ```
 
+### `SkillsGenerator.generate_json`
+- **Role**: Generates machine-readable skills.json manifest.
+- **Location**: [`skilly_core/generators/skills_generator.py:17`](skilly_core/generators/skills_generator.py:17)
+- **Signature**: `def generate_json(result: ProjectAnalysisResult) -> str`
+```python
+from skilly_core.generators.skills_generator import SkillsGenerator
+instance = SkillsGenerator(...)
+result = instance.generate_json(...)
+```
+
 ### `SkillsGenerator.generate`
 - **Role**: Function `SkillsGenerator.generate` in skilly_core/generators/skills_generator.py
-- **Location**: [`skilly_core/generators/skills_generator.py:15`](skilly_core/generators/skills_generator.py:15)
+- **Location**: [`skilly_core/generators/skills_generator.py:33`](skilly_core/generators/skills_generator.py:33)
 - **Signature**: `def generate(result: ProjectAnalysisResult) -> str`
 ```python
-from skilly_core.generators.skills_generator import generate
-result = generate(...)
+from skilly_core.generators.skills_generator import SkillsGenerator
+instance = SkillsGenerator(...)
+result = instance.generate(...)
 ```
 
 ### `AIInjector`
@@ -402,8 +450,9 @@ instance = AIInjector()
 - **Location**: [`skilly_core/injectors/ai_injector.py:38`](skilly_core/injectors/ai_injector.py:38)
 - **Signature**: `def build_directive(result: ProjectAnalysisResult) -> str`
 ```python
-from skilly_core.injectors.ai_injector import build_directive
-result = build_directive(...)
+from skilly_core.injectors.ai_injector import AIInjector
+instance = AIInjector(...)
+result = instance.build_directive(...)
 ```
 
 ### `AIInjector.inject_all`
@@ -411,8 +460,9 @@ result = build_directive(...)
 - **Location**: [`skilly_core/injectors/ai_injector.py:104`](skilly_core/injectors/ai_injector.py:104)
 - **Signature**: `def inject_all(target_dir: Path, result: ProjectAnalysisResult) -> Dict[str, Path]`
 ```python
-from skilly_core.injectors.ai_injector import inject_all
-result = inject_all(...)
+from skilly_core.injectors.ai_injector import AIInjector
+instance = AIInjector(...)
+result = instance.inject_all(...)
 ```
 
 ## 4. Data Models & Schemas
@@ -422,10 +472,10 @@ result = inject_all(...)
 | **`SkillyConfig`** | Production configuration options for Skilly. | `skilly_core/config.py:21` | `class SkillyConfig():` |
 | **`Skill`** | Data model / schema 'Skill' | `skilly_core/models.py:45` | `class Skill():` |
 | **`GraphNode`** | Data model / schema 'GraphNode' | `skilly_core/models.py:75` | `class GraphNode():` |
-| **`GraphEdge`** | Data model / schema 'GraphEdge' | `skilly_core/models.py:105` | `class GraphEdge():` |
-| **`ProjectSummary`** | Data model / schema 'ProjectSummary' | `skilly_core/models.py:123` | `class ProjectSummary():` |
-| **`HealthReport`** | Data model / schema 'HealthReport' | `skilly_core/models.py:149` | `class HealthReport():` |
-| **`ProjectAnalysisResult`** | Data model / schema 'ProjectAnalysisResult' | `skilly_core/models.py:169` | `class ProjectAnalysisResult():` |
+| **`GraphEdge`** | Data model / schema 'GraphEdge' | `skilly_core/models.py:107` | `class GraphEdge():` |
+| **`ProjectSummary`** | Data model / schema 'ProjectSummary' | `skilly_core/models.py:125` | `class ProjectSummary():` |
+| **`HealthReport`** | Data model / schema 'HealthReport' | `skilly_core/models.py:151` | `class HealthReport():` |
+| **`ProjectAnalysisResult`** | Data model / schema 'ProjectAnalysisResult' | `skilly_core/models.py:171` | `class ProjectAnalysisResult():` |
 
 ## 5. Core Exported Functions & Utilities
 
@@ -433,7 +483,7 @@ Found **3** core callable functions:
 
 #### `print_banner`
 - **Description**: Function `print_banner` in skilly_core/cli.py
-- **Location**: `skilly_core/cli.py:43`
+- **Location**: `skilly_core/cli.py:44`
 - **Signature**: `def print_banner()`
 ```python
 from skilly_core.cli import print_banner
@@ -442,7 +492,7 @@ result = print_banner(...)
 
 #### `main`
 - **Description**: Function `main` in skilly_core/cli.py
-- **Location**: `skilly_core/cli.py:58`
+- **Location**: `skilly_core/cli.py:59`
 - **Signature**: `def main(args: Optional[list])`
 - **Parameters**: `args` (Optional[list])
 ```python
@@ -471,21 +521,21 @@ The following components exhibit the highest architectural centrality (PageRank 
 
 | Rank | Component / Symbol | Type | Centrality Score | Inbound Deps | Outbound Calls | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| #1 | **`append`** | `module` | `0.011054333819702859` | `46` | `0` | Core system component |
-| #2 | **`str`** | `module` | `0.009019411590118903` | `18` | `0` | Core system component |
-| #3 | **`GraphNode`** | `module` | `0.008795390917371162` | `37` | `0` | Core system component |
-| #4 | **`Path`** | `module` | `0.008675873488370843` | `26` | `0` | Core system component |
-| #5 | **`isinstance`** | `module` | `0.008235111122571071` | `14` | `0` | Core system component |
-| #6 | **`Skill`** | `module` | `0.007837115262139357` | `31` | `0` | Core system component |
-| #7 | **`_rel`** | `module` | `0.007388871485420471` | `27` | `0` | Core system component |
-| #8 | **`len`** | `module` | `0.007254692511459103` | `27` | `0` | Core system component |
-| #9 | **`replace`** | `module` | `0.006843492599189309` | `14` | `0` | Core system component |
-| #10 | **`models.py`** | `file` | `0.006536455090654138` | `19` | `18` | Python source file models.py |
-| #11 | **`lower`** | `module` | `0.0061730858416393945` | `24` | `0` | Core system component |
-| #12 | **`write_text`** | `module` | `0.0060427782211728955` | `18` | `0` | Core system component |
-| #13 | **`ProjectAnalyzer`** | `module` | `0.005764351535772927` | `16` | `0` | Core system component |
-| #14 | **`read_text`** | `module` | `0.005736535214882521` | `23` | `0` | Core system component |
-| #15 | **`round`** | `module` | `0.005650162391174477` | `2` | `0` | Core system component |
+| #1 | **`GraphNode`** | `data_model` | `0.031948801817190495` | `38` | `1` | Class GraphNode (base) |
+| #2 | **`GraphNode.to_dict`** | `function` | `0.02971524907922462` | `2` | `0` | Function GraphNode.to_dict |
+| #3 | **`Skill`** | `data_model` | `0.027014737405084196` | `32` | `1` | Class Skill (base) |
+| #4 | **`Skill.to_dict`** | `function` | `0.025520728177626774` | `2` | `0` | Function Skill.to_dict |
+| #5 | **`GraphEdge`** | `data_model` | `0.024049201243857208` | `25` | `1` | Class GraphEdge (base) |
+| #6 | **`GraphEdge.to_dict`** | `function` | `0.023000696656755262` | `2` | `0` | Function GraphEdge.to_dict |
+| #7 | **`ProjectAnalyzer.analyze`** | `function` | `0.017549191636237686` | `20` | `19` | Runs all extractors and graph algorithms to produce ProjectAnalysisResult. |
+| #8 | **`ManifestExtractor._rel`** | `function` | `0.01730605261797436` | `23` | `0` | Function ManifestExtractor._rel |
+| #9 | **`ProjectAnalyzer`** | `class` | `0.016500062861067467` | `20` | `8` | Orchestrates whole-project capability extraction and knowledge graph synthesis. |
+| #10 | **`ProjectAnalyzer.scan_files`** | `function` | `0.009235848907760535` | `6` | `2` | Walks the directory and collects all relevant source and manifest files. |
+| #11 | **`models.py`** | `file` | `0.00827794717722911` | `19` | `19` | Python source file models.py |
+| #12 | **`SkillyConfig.from_dict`** | `function` | `0.008260804222005565` | `3` | `0` | Function SkillyConfig.from_dict |
+| #13 | **`main`** | `function` | `0.008207427408864125` | `4` | `8` | Function main |
+| #14 | **`ProjectAnalyzer._load_gitignore`** | `function` | `0.007984501001979205` | `3` | `0` | Function ProjectAnalyzer._load_gitignore |
+| #15 | **`ProjectAnalyzer._is_ignored`** | `function` | `0.007984501001979205` | `3` | `0` | Function ProjectAnalyzer._is_ignored |
 
 ---
-*Generated autonomously by **Skilly** (Zero-LLM Architecture Synthesizer) • [PyPI](https://pypi.org/project/skilly-ai/) • [GitHub](https://github.com/arastuthakur/skilly)*
+*Generated autonomously by **Skilly v2.0.0** (Zero-LLM Architecture Synthesizer) • [PyPI](https://pypi.org/project/skilly-ai/) • [GitHub](https://github.com/arastuthakur/skilly)*

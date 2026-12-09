@@ -47,16 +47,21 @@ class SkillyConfig:
     inject_ai: bool = True
     ai_targets: List[str] = field(default_factory=lambda: ["all"])
 
+    # Watch & Export Options (v2.0)
+    watch_interval: float = 1.5
+    generate_skills_json: bool = True
+
     # Output defaults
     output_dir: Optional[str] = None
     skills_filename: str = "skills.md"
+    skills_json_filename: str = "skills.json"
     graph_html_filename: str = "knowledge_graph.html"
     graph_json_filename: str = "knowledge_graph.json"
     graph_md_filename: str = "knowledge_graph.md"
 
     @classmethod
     def load(cls, project_root: Path | str, explicit_config_path: Optional[str] = None) -> SkillyConfig:
-        """Loads configuration from project root or explicit path with sensible defaults."""
+        """Loads configuration from project root, pyproject.toml [tool.skilly], or explicit path."""
         root = Path(project_root).resolve()
 
         config_files = []
@@ -81,6 +86,21 @@ class SkillyConfig:
                 except Exception:
                     pass
 
+        # Fallback: check pyproject.toml [tool.skilly]
+        pyproject_path = root / "pyproject.toml"
+        if not explicit_config_path and pyproject_path.is_file():
+            try:
+                try:
+                    import tomllib
+                except ImportError:
+                    import tomli as tomllib  # type: ignore
+                pyproj = tomllib.loads(pyproject_path.read_text(encoding="utf-8", errors="ignore"))
+                tool_cfg = pyproj.get("tool", {}).get("skilly")
+                if isinstance(tool_cfg, dict) and tool_cfg:
+                    return cls.from_dict(tool_cfg)
+            except Exception:
+                pass
+
         return cls()
 
     @classmethod
@@ -104,5 +124,9 @@ class SkillyConfig:
             "fail_on_cycles": self.fail_on_cycles,
             "min_doc_coverage": self.min_doc_coverage,
             "custom_clusters": self.custom_clusters,
+            "inject_ai": self.inject_ai,
+            "ai_targets": self.ai_targets,
+            "watch_interval": self.watch_interval,
+            "generate_skills_json": self.generate_skills_json,
             "output_dir": self.output_dir,
         }

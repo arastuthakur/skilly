@@ -3,10 +3,10 @@ Skilly: Autonomous, LLM-free project capability analyzer and knowledge graph gen
 Converts any codebase into skills.md and interactive knowledge graphs.
 """
 
+from skilly_core._version import __version__
 from skilly_core.analyzer import ProjectAnalyzer
+from skilly_core.config import SkillyConfig
 from skilly_core.models import ProjectAnalysisResult, Skill, SkillCategory, GraphNode, GraphEdge
-
-__version__ = "1.0.6"
 
 def analyze_project(target_dir: str = ".") -> ProjectAnalysisResult:
     """Convenience function to analyze a project directory."""
@@ -15,6 +15,7 @@ def analyze_project(target_dir: str = ".") -> ProjectAnalysisResult:
 
 __all__ = [
     "ProjectAnalyzer",
+    "SkillyConfig",
     "ProjectAnalysisResult",
     "Skill",
     "SkillCategory",

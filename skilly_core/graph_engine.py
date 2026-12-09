@@ -6,7 +6,7 @@ Uses NetworkX with deterministic pure-Python algorithms.
 """
 
 from collections import defaultdict
-from typing import Dict, List, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 import networkx as nx
 from skilly_core.models import EdgeType, GraphEdge, GraphNode, NodeType
 
@@ -20,7 +20,10 @@ class KnowledgeGraphEngine:
         self.edges_list: List[GraphEdge] = []
 
     def build_graph(
-        self, nodes: List[GraphNode], edges: List[GraphEdge]
+        self,
+        nodes: List[GraphNode],
+        edges: List[GraphEdge],
+        custom_clusters: Optional[Dict[str, str]] = None,
     ) -> Tuple[List[GraphNode], List[GraphEdge], Dict[str, List[str]], List[GraphNode], List[List[str]]]:
         """
         Builds the graph, calculates PageRank and metrics, clusters nodes,
@@ -75,7 +78,7 @@ class KnowledgeGraphEngine:
 
         self.edges_list = cleaned_edges
 
-        # 1. Compute PageRank
+        # 1. Compute PageRank & Betweenness Centrality
         try:
             if len(self.graph) > 0:
                 pagerank = nx.pagerank(self.graph, alpha=0.85, max_iter=100)
@@ -84,14 +87,28 @@ class KnowledgeGraphEngine:
         except Exception:
             pagerank = {n: 1.0 / max(1, len(self.graph)) for n in self.graph.nodes}
 
+        try:
+            n_count = len(self.graph)
+            if n_count == 0:
+                betweenness = {}
+            elif n_count <= 200:
+                betweenness = nx.betweenness_centrality(self.graph)
+            elif n_count <= 1000:
+                betweenness = nx.betweenness_centrality(self.graph, k=24, seed=42)
+            else:
+                betweenness = nx.betweenness_centrality(self.graph, k=12, seed=42)
+        except Exception:
+            betweenness = {}
+
         # 2. Update node metrics
         for n_id, node in self.nodes_by_id.items():
             node.importance_score = pagerank.get(n_id, 0.0)
+            node.betweenness_centrality = betweenness.get(n_id, 0.0)
             node.in_degree = self.graph.in_degree(n_id) if self.graph.has_node(n_id) else 0
             node.out_degree = self.graph.out_degree(n_id) if self.graph.has_node(n_id) else 0
 
-        # 3. Community / Cluster Detection
-        clusters = self._detect_clusters()
+        # 3. Community / Cluster Detection (respecting custom_clusters prefixes)
+        clusters = self._detect_clusters(custom_clusters=custom_clusters)
         for cluster_name, node_ids in clusters.items():
             for nid in node_ids:
                 if nid in self.nodes_by_id:
@@ -110,13 +127,36 @@ class KnowledgeGraphEngine:
 
         return list(self.nodes_by_id.values()), cleaned_edges, clusters, hubs, circular_deps
 
-    def _detect_clusters(self) -> Dict[str, List[str]]:
-        """Group nodes into architectural clusters based on graph topology and directory semantics."""
+    def _detect_clusters(
+        self, custom_clusters: Optional[Dict[str, str]] = None
+    ) -> Dict[str, List[str]]:
+        """Group nodes into architectural clusters based on custom prefixes, topology, and directory semantics."""
         clusters: Dict[str, List[str]] = defaultdict(list)
+        assigned: Set[str] = set()
 
-        # Try community detection on undirected projection
+        # Apply explicit custom_clusters prefix mapping first (longest prefix wins)
+        if custom_clusters:
+            sorted_prefixes = sorted(
+                ((p.replace("\\", "/").strip("/"), label) for p, label in custom_clusters.items()),
+                key=lambda x: len(x[0]),
+                reverse=True,
+            )
+            for nid, node in self.nodes_by_id.items():
+                if node.file_path:
+                    norm_fp = node.file_path.replace("\\", "/").lstrip("/")
+                    for prefix, cname in sorted_prefixes:
+                        if norm_fp == prefix or norm_fp.startswith(f"{prefix}/"):
+                            clusters[cname].append(nid)
+                            assigned.add(nid)
+                            break
+
+        # Try community detection on undirected projection for remaining nodes
+        remaining_ids = [nid for nid in self.nodes_by_id if nid not in assigned]
+        if not remaining_ids:
+            return dict(clusters)
+
         try:
-            undirected = self.graph.to_undirected()
+            undirected = self.graph.subgraph(remaining_ids).to_undirected()
             communities = nx.community.greedy_modularity_communities(undirected)
             for idx, comm in enumerate(communities):
                 comm_name = f"Cluster {idx + 1}"
@@ -137,7 +177,8 @@ class KnowledgeGraphEngine:
             pass
 
         # Fallback: cluster by top-level directory or node category
-        for nid, node in self.nodes_by_id.items():
+        for nid in remaining_ids:
+            node = self.nodes_by_id[nid]
             if node.file_path:
                 norm_fp = node.file_path.replace("\\", "/")
                 first_dir = norm_fp.split("/")[0] if "/" in norm_fp else "core"
@@ -216,3 +257,61 @@ class KnowledgeGraphEngine:
             circular_count=circ_count,
             summary_text=summary,
         )
+
+    def detect_orphan_files(self) -> List[str]:
+        """Identify source files that have zero inbound references and expose no entrypoints."""
+        entry_names = {
+            "__init__.py", "main.py", "cli.py", "app.py", "server.py",
+            "skilly.py", "setup.py", "index.js", "index.ts", "server.js",
+            "server.ts", "app.js", "app.ts", "main.go", "main.rs", "main.c",
+        }
+        orphans: List[str] = []
+        for nid, node in self.nodes_by_id.items():
+            if node.type != NodeType.FILE or not node.file_path:
+                continue
+            fp = node.file_path.replace("\\", "/")
+            fname = fp.rsplit("/", 1)[-1].lower()
+            if (
+                fname in entry_names
+                or "test" in fname
+                or fp.startswith("tests/")
+                or fp.startswith("scripts/")
+                or fp.startswith("bin/")
+            ):
+                continue
+            if node.in_degree > 0:
+                continue
+            # Check if any symbol exposed by this file is referenced externally or is an endpoint/CLI
+            exposed_referenced = False
+            for _, target, edata in self.graph.out_edges(nid, data=True):
+                tnode = self.nodes_by_id.get(target)
+                if tnode and tnode.type in (NodeType.ENDPOINT, NodeType.CLI):
+                    exposed_referenced = True
+                    break
+                if tnode and tnode.in_degree > 1:
+                    exposed_referenced = True
+                    break
+            if not exposed_referenced:
+                orphans.append(fp)
+        return sorted(orphans)
+
+    def compute_coupling_metrics(self) -> Dict[str, Any]:
+        """Compute graph-wide coupling and blast-radius metrics."""
+        n_nodes = len(self.nodes_by_id)
+        if n_nodes == 0:
+            return {
+                "density": 0.0,
+                "avg_fan_in": 0.0,
+                "avg_fan_out": 0.0,
+                "max_fan_in": 0,
+                "max_fan_out": 0,
+            }
+        in_degrees = [n.in_degree for n in self.nodes_by_id.values()]
+        out_degrees = [n.out_degree for n in self.nodes_by_id.values()]
+        return {
+            "density": round(nx.density(self.graph), 5),
+            "avg_fan_in": round(sum(in_degrees) / n_nodes, 2),
+            "avg_fan_out": round(sum(out_degrees) / n_nodes, 2),
+            "max_fan_in": max(in_degrees),
+            "max_fan_out": max(out_degrees),
+        }

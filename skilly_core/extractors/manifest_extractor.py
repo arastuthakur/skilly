@@ -253,31 +253,39 @@ class ManifestExtractor(BaseExtractor):
                 )
             )
 
-        # Dependencies
-        deps = project_table.get("dependencies", [])
-        if isinstance(deps, list):
-            for dep in deps:
-                pkg = re.split(r"[><=~!]", dep)[0].strip()
-                if pkg:
-                    dep_node_id = f"dep:{pkg}"
-                    nodes.append(
-                        GraphNode(
-                            id=dep_node_id,
-                            label=pkg,
-                            type=NodeType.DEPENDENCY,
-                            file_path=rel_path,
-                            description=f"Python dependency {dep}",
-                            metadata={"spec": dep, "ecosystem": "pip"},
-                        )
+        # Dependencies (PEP 621 dependencies + optional-dependencies)
+        deps_list: List[str] = []
+        raw_deps = project_table.get("dependencies", [])
+        if isinstance(raw_deps, list):
+            deps_list.extend(raw_deps)
+        opt_deps = project_table.get("optional-dependencies", {})
+        if isinstance(opt_deps, dict):
+            for group_deps in opt_deps.values():
+                if isinstance(group_deps, list):
+                    deps_list.extend(group_deps)
+
+        for dep in deps_list:
+            pkg = re.split(r"[><=~!\[]", dep)[0].strip()
+            if pkg:
+                dep_node_id = f"dep:{pkg}"
+                nodes.append(
+                    GraphNode(
+                        id=dep_node_id,
+                        label=pkg,
+                        type=NodeType.DEPENDENCY,
+                        file_path=rel_path,
+                        description=f"Python dependency {dep}",
+                        metadata={"spec": dep, "ecosystem": "pip"},
                     )
-                    edges.append(
-                        GraphEdge(
-                            source=rel_path,
-                            target=dep_node_id,
-                            type=EdgeType.DEPENDS_ON,
-                            label="requires",
-                        )
+                )
+                edges.append(
+                    GraphEdge(
+                        source=rel_path,
+                        target=dep_node_id,
+                        type=EdgeType.DEPENDS_ON,
+                        label="requires",
                     )
+                )
 
         return skills, nodes, edges
 

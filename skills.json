@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "generator": "skilly-ai v2.0.0",
+  "generator": "skilly-ai v2.1.0",
   "project": {
     "name": "skilly-ai",
     "root_path": ".",
@@ -8,36 +8,172 @@
       "PowerShell": 2,
       "Shell": 1,
       "HTML": 1,
-      "Python": 33,
+      "Python": 36,
       "JavaScript": 1
     },
     "frameworks": [
       "Docker",
       "Pytest"
     ],
-    "total_files": 68,
-    "total_lines": 25753,
-    "total_skills": 61,
-    "total_nodes": 238,
-    "total_edges": 730
+    "total_files": 71,
+    "total_lines": 26985,
+    "total_skills": 72,
+    "total_nodes": 262,
+    "total_edges": 831
   },
   "health": {
     "grade": "A+",
     "score": 100,
     "modularity_score": 0.6,
-    "doc_coverage_percent": 83.6,
+    "doc_coverage_percent": 84.7,
     "circular_count": 0,
     "summary_text": "Grade A+ (100/100): Acyclic architecture with high integrity."
   },
   "coupling_metrics": {
-    "density": 0.01294,
-    "avg_fan_in": 3.07,
-    "avg_fan_out": 3.07,
-    "max_fan_in": 38,
-    "max_fan_out": 30
+    "density": 0.01215,
+    "avg_fan_in": 3.17,
+    "avg_fan_out": 3.17,
+    "max_fan_in": 39,
+    "max_fan_out": 31
   },
   "orphan_files": [
     "install.sh"
+  ],
+  "untested_modules": [
+    "bin/skilly-node.js",
+    "skilly.py"
+  ],
+  "hotspots": [
+    {
+      "id": "skilly_core/cli.py:main",
+      "label": "main",
+      "type": "function",
+      "file_path": "skilly_core/cli.py",
+      "line": 59,
+      "risk_score": 79.16,
+      "complexity": 90,
+      "lines": 0,
+      "in_degree": 5,
+      "out_degree": 13,
+      "pagerank": 0.00758
+    },
+    {
+      "id": "skilly_core/analyzer.py:ProjectAnalyzer.analyze",
+      "label": "ProjectAnalyzer.analyze",
+      "type": "function",
+      "file_path": "skilly_core/analyzer.py",
+      "line": 165,
+      "risk_score": 54.75,
+      "complexity": 41,
+      "lines": 0,
+      "in_degree": 26,
+      "out_degree": 21,
+      "pagerank": 0.02333
+    },
+    {
+      "id": "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor._analyze_ts_tree",
+      "label": "UniversalPolyglotExtractor._analyze_ts_tree",
+      "type": "function",
+      "file_path": "skilly_core/extractors/universal_engine.py",
+      "line": 158,
+      "risk_score": 41.54,
+      "complexity": 49,
+      "lines": 0,
+      "in_degree": 3,
+      "out_degree": 4,
+      "pagerank": 0.00332
+    },
+    {
+      "id": "skilly_core/extractors/manifest_extractor.py:ManifestExtractor.extract",
+      "label": "ManifestExtractor.extract",
+      "type": "function",
+      "file_path": "skilly_core/extractors/manifest_extractor.py",
+      "line": 28,
+      "risk_score": 40.1,
+      "complexity": 37,
+      "lines": 0,
+      "in_degree": 5,
+      "out_degree": 22,
+      "pagerank": 0.00503
+    },
+    {
+      "id": "skilly_core/extractors/python_extractor.py:PythonASTExtractor._analyze_file_ast",
+      "label": "PythonASTExtractor._analyze_file_ast",
+      "type": "function",
+      "file_path": "skilly_core/extractors/python_extractor.py",
+      "line": 134,
+      "risk_score": 35.12,
+      "complexity": 41,
+      "lines": 0,
+      "in_degree": 3,
+      "out_degree": 4,
+      "pagerank": 0.00322
+    },
+    {
+      "id": "skilly_core/generators/skills_generator.py:SkillsGenerator.generate",
+      "label": "SkillsGenerator.generate",
+      "type": "function",
+      "file_path": "skilly_core/generators/skills_generator.py",
+      "line": 35,
+      "risk_score": 31.56,
+      "complexity": 39,
+      "lines": 0,
+      "in_degree": 2,
+      "out_degree": 0,
+      "pagerank": 0.00357
+    },
+    {
+      "id": "skilly_core/extractors/python_extractor.py:PythonASTExtractor._analyze_function",
+      "label": "PythonASTExtractor._analyze_function",
+      "type": "function",
+      "file_path": "skilly_core/extractors/python_extractor.py",
+      "line": 333,
+      "risk_score": 29.55,
+      "complexity": 31,
+      "lines": 0,
+      "in_degree": 4,
+      "out_degree": 9,
+      "pagerank": 0.00348
+    },
+    {
+      "id": "skilly_core/analyzer.py:ProjectAnalyzer._resolve_graph_symbols",
+      "label": "ProjectAnalyzer._resolve_graph_symbols",
+      "type": "function",
+      "file_path": "skilly_core/analyzer.py",
+      "line": 347,
+      "risk_score": 25.32,
+      "complexity": 30,
+      "lines": 0,
+      "in_degree": 3,
+      "out_degree": 1,
+      "pagerank": 0.00494
+    },
+    {
+      "id": "skilly_core/graph_engine.py:KnowledgeGraphEngine.build_graph",
+      "label": "KnowledgeGraphEngine.build_graph",
+      "type": "function",
+      "file_path": "skilly_core/graph_engine.py",
+      "line": 22,
+      "risk_score": 25.28,
+      "complexity": 28,
+      "lines": 0,
+      "in_degree": 5,
+      "out_degree": 3,
+      "pagerank": 0.00427
+    },
+    {
+      "id": "skilly_core/extractors/python_extractor.py:PythonASTExtractor._detect_api_route",
+      "label": "PythonASTExtractor._detect_api_route",
+      "type": "function",
+      "file_path": "skilly_core/extractors/python_extractor.py",
+      "line": 492,
+      "risk_score": 23.06,
+      "complexity": 28,
+      "lines": 0,
+      "in_degree": 3,
+      "out_degree": 0,
+      "pagerank": 0.00262
+    }
   ],
   "circular_dependencies": [],
   "hubs": [
@@ -48,9 +184,9 @@
       "file_path": "skilly_core/models.py",
       "line": 75,
       "description": "Class GraphNode (base)",
-      "importance_score": 0.03158,
-      "betweenness_centrality": 0.00071,
-      "in_degree": 38,
+      "importance_score": 0.02879,
+      "betweenness_centrality": 0.00128,
+      "in_degree": 39,
       "out_degree": 1,
       "cluster": "Skilly_core Domain",
       "metadata": {
@@ -65,7 +201,7 @@
       "file_path": "skilly_core/models.py",
       "line": 89,
       "description": "Function GraphNode.to_dict",
-      "importance_score": 0.02938,
+      "importance_score": 0.02674,
       "betweenness_centrality": 0.0,
       "in_degree": 2,
       "out_degree": 0,
@@ -74,7 +210,8 @@
         "is_async": false,
         "signature": "def to_dict() -> Dict[str, Any]",
         "params": [],
-        "returns": "Dict[str, Any]"
+        "returns": "Dict[str, Any]",
+        "complexity": 3
       }
     },
     {
@@ -84,14 +221,34 @@
       "file_path": "skilly_core/models.py",
       "line": 45,
       "description": "Class Skill (base)",
-      "importance_score": 0.02665,
-      "betweenness_centrality": 0.00074,
-      "in_degree": 32,
+      "importance_score": 0.02439,
+      "betweenness_centrality": 0.00112,
+      "in_degree": 33,
       "out_degree": 1,
       "cluster": "Skilly_core Domain",
       "metadata": {
         "bases": [],
         "is_data_model": true
+      }
+    },
+    {
+      "id": "skilly_core/analyzer.py:ProjectAnalyzer.analyze",
+      "label": "ProjectAnalyzer.analyze",
+      "type": "function",
+      "file_path": "skilly_core/analyzer.py",
+      "line": 165,
+      "description": "Runs all extractors and graph algorithms to produce ProjectAnalysisResult.",
+      "importance_score": 0.02333,
+      "betweenness_centrality": 0.03232,
+      "in_degree": 26,
+      "out_degree": 21,
+      "cluster": "Skilly_core Domain",
+      "metadata": {
+        "is_async": false,
+        "signature": "def analyze() -> ProjectAnalysisResult",
+        "params": [],
+        "returns": "ProjectAnalysisResult",
+        "complexity": 41
       }
     },
     {
@@ -101,7 +258,7 @@
       "file_path": "skilly_core/models.py",
       "line": 58,
       "description": "Function Skill.to_dict",
-      "importance_score": 0.02519,
+      "importance_score": 0.02301,
       "betweenness_centrality": 0.0,
       "in_degree": 2,
       "out_degree": 0,
@@ -110,7 +267,8 @@
         "is_async": false,
         "signature": "def to_dict() -> Dict[str, Any]",
         "params": [],
-        "returns": "Dict[str, Any]"
+        "returns": "Dict[str, Any]",
+        "complexity": 1
       }
     },
     {
@@ -120,8 +278,8 @@
       "file_path": "skilly_core/models.py",
       "line": 107,
       "description": "Class GraphEdge (base)",
-      "importance_score": 0.02371,
-      "betweenness_centrality": 0.00071,
+      "importance_score": 0.0217,
+      "betweenness_centrality": 0.0008,
       "in_degree": 25,
       "out_degree": 1,
       "cluster": "Skilly_core Domain",
@@ -137,7 +295,7 @@
       "file_path": "skilly_core/models.py",
       "line": 114,
       "description": "Function GraphEdge.to_dict",
-      "importance_score": 0.02269,
+      "importance_score": 0.02072,
       "betweenness_centrality": 0.0,
       "in_degree": 2,
       "out_degree": 0,
@@ -146,26 +304,25 @@
         "is_async": false,
         "signature": "def to_dict() -> Dict[str, Any]",
         "params": [],
-        "returns": "Dict[str, Any]"
+        "returns": "Dict[str, Any]",
+        "complexity": 4
       }
     },
     {
-      "id": "skilly_core/analyzer.py:ProjectAnalyzer.analyze",
-      "label": "ProjectAnalyzer.analyze",
-      "type": "function",
+      "id": "skilly_core/analyzer.py:ProjectAnalyzer",
+      "label": "ProjectAnalyzer",
+      "type": "class",
       "file_path": "skilly_core/analyzer.py",
-      "line": 165,
-      "description": "Runs all extractors and graph algorithms to produce ProjectAnalysisResult.",
-      "importance_score": 0.01739,
-      "betweenness_centrality": 0.01657,
-      "in_degree": 20,
-      "out_degree": 19,
-      "cluster": "Skilly_core Domain",
+      "line": 121,
+      "description": "Orchestrates whole-project capability extraction and knowledge graph synthesis.",
+      "importance_score": 0.0184,
+      "betweenness_centrality": 0.0047,
+      "in_degree": 25,
+      "out_degree": 8,
+      "cluster": "Tests Domain",
       "metadata": {
-        "is_async": false,
-        "signature": "def analyze() -> ProjectAnalysisResult",
-        "params": [],
-        "returns": "ProjectAnalysisResult"
+        "bases": [],
+        "is_data_model": false
       }
     },
     {
@@ -173,11 +330,11 @@
       "label": "ManifestExtractor._rel",
       "type": "function",
       "file_path": "skilly_core/extractors/manifest_extractor.py",
-      "line": 102,
+      "line": 105,
       "description": "Function ManifestExtractor._rel",
-      "importance_score": 0.01716,
+      "importance_score": 0.01585,
       "betweenness_centrality": 0.0,
-      "in_degree": 23,
+      "in_degree": 24,
       "out_degree": 0,
       "cluster": "Skilly_core Domain",
       "metadata": {
@@ -189,24 +346,33 @@
             "type": "Path"
           }
         ],
-        "returns": "str"
+        "returns": "str",
+        "complexity": 2
       }
     },
     {
-      "id": "skilly_core/analyzer.py:ProjectAnalyzer",
-      "label": "ProjectAnalyzer",
-      "type": "class",
-      "file_path": "skilly_core/analyzer.py",
-      "line": 121,
-      "description": "Orchestrates whole-project capability extraction and knowledge graph synthesis.",
-      "importance_score": 0.01635,
-      "betweenness_centrality": 0.00374,
-      "in_degree": 20,
-      "out_degree": 8,
+      "id": "skilly_core/graph_engine.py:KnowledgeGraphEngine.resolve_node_ids",
+      "label": "KnowledgeGraphEngine.resolve_node_ids",
+      "type": "function",
+      "file_path": "skilly_core/graph_engine.py",
+      "line": 319,
+      "description": "Resolve a node ID, file path, or symbol label to matching graph node IDs.",
+      "importance_score": 0.00981,
+      "betweenness_centrality": 0.0,
+      "in_degree": 4,
+      "out_degree": 0,
       "cluster": "Skilly_core Domain",
       "metadata": {
-        "bases": [],
-        "is_data_model": false
+        "is_async": false,
+        "signature": "def resolve_node_ids(query: str) -> List[str]",
+        "params": [
+          {
+            "name": "query",
+            "type": "str"
+          }
+        ],
+        "returns": "List[str]",
+        "complexity": 15
       }
     },
     {
@@ -216,32 +382,17 @@
       "file_path": "skilly_core/analyzer.py",
       "line": 131,
       "description": "Walks the directory and collects all relevant source and manifest files.",
-      "importance_score": 0.00916,
+      "importance_score": 0.00875,
       "betweenness_centrality": 0.0,
       "in_degree": 6,
       "out_degree": 2,
-      "cluster": "Skilly_core Domain",
+      "cluster": "Tests Domain",
       "metadata": {
         "is_async": false,
         "signature": "def scan_files() -> List[Path]",
         "params": [],
-        "returns": "List[Path]"
-      }
-    },
-    {
-      "id": "file:skilly_core/models.py",
-      "label": "models.py",
-      "type": "file",
-      "file_path": "skilly_core/models.py",
-      "line": null,
-      "description": "Python source file models.py",
-      "importance_score": 0.00821,
-      "betweenness_centrality": 0.00338,
-      "in_degree": 19,
-      "out_degree": 19,
-      "cluster": "Skilly_core Domain",
-      "metadata": {
-        "lines": 193
+        "returns": "List[Path]",
+        "complexity": 11
       }
     },
     {
@@ -251,11 +402,11 @@
       "file_path": "skilly_core/config.py",
       "line": 107,
       "description": "Function SkillyConfig.from_dict",
-      "importance_score": 0.00819,
+      "importance_score": 0.00841,
       "betweenness_centrality": 0.0,
       "in_degree": 3,
       "out_degree": 0,
-      "cluster": "Skilly_core Domain",
+      "cluster": "Tests Domain",
       "metadata": {
         "is_async": false,
         "signature": "def from_dict(data: Dict[str, Any]) -> SkillyConfig",
@@ -265,31 +416,25 @@
             "type": "Dict[str, Any]"
           }
         ],
-        "returns": "SkillyConfig"
+        "returns": "SkillyConfig",
+        "complexity": 3
       }
     },
     {
-      "id": "skilly_core/cli.py:main",
-      "label": "main",
-      "type": "function",
-      "file_path": "skilly_core/cli.py",
-      "line": 59,
-      "description": "Function main",
-      "importance_score": 0.00813,
-      "betweenness_centrality": 0.0,
-      "in_degree": 4,
-      "out_degree": 8,
-      "cluster": "Skilly_core Domain",
+      "id": "skilly_core/config.py:SkillyConfig",
+      "label": "SkillyConfig",
+      "type": "data_model",
+      "file_path": "skilly_core/config.py",
+      "line": 21,
+      "description": "Production configuration options for Skilly.",
+      "importance_score": 0.00817,
+      "betweenness_centrality": 0.00048,
+      "in_degree": 13,
+      "out_degree": 3,
+      "cluster": "Tests Domain",
       "metadata": {
-        "is_async": false,
-        "signature": "def main(args: Optional[list])",
-        "params": [
-          {
-            "name": "args",
-            "type": "Optional[list]"
-          }
-        ],
-        "returns": null
+        "bases": [],
+        "is_data_model": true
       }
     },
     {
@@ -297,18 +442,19 @@
       "label": "ProjectAnalyzer._load_gitignore",
       "type": "function",
       "file_path": "skilly_core/analyzer.py",
-      "line": 510,
+      "line": 517,
       "description": "Function ProjectAnalyzer._load_gitignore",
-      "importance_score": 0.00792,
+      "importance_score": 0.00771,
       "betweenness_centrality": 0.0,
       "in_degree": 3,
       "out_degree": 0,
-      "cluster": "Skilly_core Domain",
+      "cluster": "Tests Domain",
       "metadata": {
         "is_async": false,
         "signature": "def _load_gitignore() -> List[str]",
         "params": [],
-        "returns": "List[str]"
+        "returns": "List[str]",
+        "complexity": 6
       }
     },
     {
@@ -316,13 +462,13 @@
       "label": "ProjectAnalyzer._is_ignored",
       "type": "function",
       "file_path": "skilly_core/analyzer.py",
-      "line": 523,
+      "line": 530,
       "description": "Function ProjectAnalyzer._is_ignored",
-      "importance_score": 0.00792,
+      "importance_score": 0.00771,
       "betweenness_centrality": 0.0,
       "in_degree": 3,
       "out_degree": 0,
-      "cluster": "Skilly_core Domain",
+      "cluster": "Tests Domain",
       "metadata": {
         "is_async": false,
         "signature": "def _is_ignored(rel_path: Path, patterns: List[str]) -> bool",
@@ -336,251 +482,278 @@
             "type": "List[str]"
           }
         ],
-        "returns": "bool"
+        "returns": "bool",
+        "complexity": 12
       }
     }
   ],
   "clusters": {
     "Skilly_core Domain": [
-      "tests/test_production.py:test_python_relative_and_package_imports",
-      "tests/test_production.py:test_framework_detection_no_false_positives",
-      "dep:hashlib",
-      "file:skilly_core/__init__.py",
-      "skilly_core/generators/html_visualizer.py:HTMLVisualizer",
-      "tests/test_v2_features.py:test_version_is_2_0_0",
-      "skilly_core/config.py:SkillyConfig.from_dict",
-      "file:tests/test_v2_features.py",
       "dep:sys",
-      "skilly_core/cli.py:_snapshot_mtimes",
-      "tests/test_v2_features.py:test_skills_json_and_cli_init_diff_and_doc_gate",
+      "dep:pathlib",
+      "dep:io",
+      "dep:__future__",
+      "dep:abc",
+      "file:skilly_core/extractors/javascript_extractor.py",
       "skilly_core/generators/html_visualizer.py:HTMLVisualizer.generate",
-      "tests/test_v2_features.py:test_symbol_resolution_eliminates_builtin_noise",
-      "scripts/stress_test.py:generate_synthetic_workload",
-      "skilly_core/injectors/ai_injector.py:AIInjector",
-      "tests/test_production.py:test_javascript_relative_import_edges",
-      "dep:time",
-      "file:tests/test_ai_injector.py",
-      "skilly_core/analyzer.py:ProjectAnalyzer.scan_files",
-      "tests/test_production.py:test_pep561_py_typed_exists",
-      "dep:concurrent",
-      "scripts/stress_test.py:run_stress_test",
-      "skilly_core/config.py:SkillyConfig",
-      "file:skilly_core/injectors/ai_injector.py",
-      "skilly_core/analyzer.py:ProjectAnalyzer._is_ignored",
-      "skilly_core/injectors/ai_injector.py:AIInjector._inject_file",
-      "tests/test_ai_injector.py:test_ai_injector_idempotency",
-      "file:skilly_core/cache.py",
-      "file:skilly_core/generators/__init__.py",
-      "file:skilly_core/analyzer.py",
-      "file:skilly_core/injectors/__init__.py",
-      "tests/test_production.py:test_json_summary_flag",
-      "dep:json",
-      "tests/test_ai_injector.py:test_ai_injector_preserves_existing_user_content",
-      "dep:os",
-      "file:scripts/stress_test.py",
-      "skilly_core/cli.py:_compute_baseline_diff",
-      "tests/test_v2_features.py:test_pyproject_tool_skilly_config_loading",
-      "dep:typing",
-      "skilly_core/analyzer.py:ProjectAnalyzer.write_artifacts",
-      "skilly_core/generators/skills_generator.py:SkillsGenerator.generate_json",
-      "file:skilly_core/generators/graph_markdown_generator.py",
-      "dep:pytest",
-      "file:skilly_core/generators/html_visualizer.py",
-      "tests/test_ai_injector.py:test_analyzer_write_artifacts_respects_no_inject",
+      "skilly_core/models.py:ProjectAnalysisResult",
+      "dep:enum",
+      "dep:http",
       "skilly_core/generators/graph_markdown_generator.py:GraphMarkdownGenerator",
-      "tests/test_v2_features.py:test_incremental_cache_hits_and_invalidation",
-      "skilly_core/config.py:SkillyConfig.load",
-      "tests/test_production.py:test_github_workflows_and_scripts_skills",
-      "skilly_core/injectors/ai_injector.py:AIInjector.__init__",
-      "skilly_core/injectors/ai_injector.py:AIInjector.inject_all",
-      "skilly_core/config.py:SkillyConfig.to_dict",
-      "skilly_core/cli.py:main",
-      "tests/test_production.py:test_file_size_guard",
+      "file:skilly.py",
+      "skilly_core/generators/skills_generator.py:SkillsGenerator",
+      "tests/test_production.py:test_skilly_config_defaults_and_overrides",
+      "file:skilly_core/cli.py",
+      "file:skilly_core/generators/__init__.py",
+      "tests/test_production.py:test_pep561_py_typed_exists",
+      "file:skilly_core/__init__.py",
+      "skilly_core/analyzer.py:ProjectAnalyzer.write_artifacts",
+      "skilly_core/generators/html_visualizer.py:HTMLVisualizer",
+      "dep:time",
+      "file:tests/test_v2_1_features.py",
+      "file:tests/test_end_to_end.py",
+      "dep:concurrent",
+      "file:tests/test_universal_engine.py",
+      "dep:tracemalloc",
+      "file:skilly_core/extractors/base.py",
+      "dep:re",
+      "dep:typing",
+      "tests/test_v2_features.py:test_pyproject_tool_skilly_config_loading",
+      "skilly_core/models.py:ProjectAnalysisResult.to_dict",
+      "tests/test_v2_features.py:test_version_is_2_x",
+      "tests/test_end_to_end.py:test_end_to_end_analysis",
+      "dep:webbrowser",
+      "skilly_core/generators/graph_markdown_generator.py:GraphMarkdownGenerator.generate",
+      "file:skilly_core/injectors/__init__.py",
+      "dep:dataclasses",
       "file:tests/test_production.py",
       "skilly_core/generators/skills_generator.py:SkillsGenerator.generate",
-      "tests/test_ai_injector.py:test_ai_injector_selective_targets",
-      "skilly_core/analyzer.py:ProjectAnalyzer.__init__",
-      "dep:__future__",
-      "skilly_core/injectors/ai_injector.py:AIInjector.build_directive",
-      "file:skilly.py",
+      "file:skilly_core/analyzer.py",
+      "dep:hashlib",
       "file:skilly_core/generators/skills_generator.py",
-      "skilly_core/generators/graph_markdown_generator.py:GraphMarkdownGenerator.generate",
-      "file:tests/test_end_to_end.py",
-      "skilly_core/cli.py:print_banner",
-      "file:skilly_core/cli.py",
-      "dep:webbrowser",
-      "tests/test_ai_injector.py:test_ai_injector_fresh_files",
-      "skilly_core/__init__.py:analyze_project",
-      "file:skilly_core/_version.py",
-      "skilly_core/analyzer.py:ProjectAnalyzer._detect_frameworks",
-      "tests/test_end_to_end.py:test_end_to_end_analysis",
-      "dep:tracemalloc",
-      "dep:pathlib",
-      "dep:http",
+      "skilly_core/models.py:HealthReport.to_dict",
       "dep:argparse",
-      "dep:fnmatch",
-      "tests/test_v2_features.py:test_custom_clusters_and_coupling_metrics",
-      "skilly_core/analyzer.py:ProjectAnalyzer._load_gitignore",
-      "skilly_core/cli.py:_run_watch_loop",
-      "skilly_core/analyzer.py:ProjectAnalyzer",
-      "tests/test_production.py:test_ci_fail_on_cycles_cli",
-      "tests/test_production.py:test_gitignore_no_false_positive_substring_match",
+      "file:skilly_core/extractors/polyglot_extractor.py",
+      "dep:os",
+      "file:skilly_core/extractors/universal_engine.py",
+      "file:skilly_core/generators/html_visualizer.py",
       "dep:tempfile",
+      "skilly_core/models.py:ProjectSummary",
+      "dep:json",
+      "file:tests/test_v2_features.py",
+      "skilly_core/models.py:ProjectSummary.to_dict",
+      "file:skilly_core/models.py",
+      "file:skilly_core/extractors/__init__.py",
+      "file:skilly_core/injectors/ai_injector.py",
+      "file:tests/test_javascript_extractor.py",
+      "file:skilly_core/mcp_server.py",
       "dep:threading",
+      "skilly_core/models.py:HealthReport",
+      "file:skilly_core/generators/graph_markdown_generator.py",
+      "dep:pytest",
+      "file:skilly_core/_version.py",
+      "file:tests/test_ai_injector.py",
+      "file:skilly_core/cache.py",
+      "file:scripts/stress_test.py",
+      "dep:fnmatch",
+      "file:skilly_core/generators/sarif_generator.py",
       "file:skilly_core/config.py",
-      "tests/test_production.py:test_skilly_config_defaults_and_overrides",
-      "skilly_core/generators/skills_generator.py:SkillsGenerator",
-      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._detect_express_routes",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_requirements_txt",
-      "skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor._analyze_go",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._simple_toml_parse",
-      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._extract_exported_functions",
-      "skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor._analyze_java_kotlin",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_script_file",
-      "tests/test_production.py:test_simple_toml_parse_multiline_lists",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_setup_py",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_cmake",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_package_swift",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_github_workflows",
+      "skilly_core/generators/skills_generator.py:SkillsGenerator.generate_json",
+      "skilly_core/mcp_server.py:SkillyMCPServer",
+      "tests/test_v2_1_features.py:test_mcp_server_json_rpc_and_cli_queries",
+      "skilly_core/generators/sarif_generator.py:SARIFGenerator.generate",
+      "skilly_core/generators/sarif_generator.py:SARIFGenerator",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine.resolve_node_ids",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine.compute_impact",
+      "skilly_core/analyzer.py:ProjectAnalyzer.analyze",
+      "class:str",
+      "class:Enum",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine._detect_clusters",
+      "skilly_core/mcp_server.py:SkillyMCPServer.call_tool",
+      "dep:collections",
+      "file:tests/test_graph_engine.py",
+      "skilly_core/cache.py:AnalysisCache.__init__",
+      "tests/test_production.py:test_analysis_cache",
+      "tests/test_production.py:test_json_summary_flag",
+      "skilly_core/cache.py:AnalysisCache.get_cached",
+      "skilly_core/mcp_server.py:SkillyMCPServer.serve_stdio",
+      "tests/test_v2_1_features.py:test_impact_path_untested_modules_and_sarif",
+      "skilly_core/models.py:SkillCategory",
+      "skilly_core/cache.py:AnalysisCache.compute_file_hash",
+      "skilly_core/mcp_server.py:SkillyMCPServer.ensure_analyzed",
+      "skilly_core/mcp_server.py:SkillyMCPServer.handle_message",
+      "skilly_core/models.py:NodeType",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine.detect_untested_modules",
+      "skilly_core/models.py:EdgeType",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine.__init__",
+      "tests/test_graph_engine.py:test_graph_engine_cycle_detection",
+      "skilly_core/cache.py:AnalysisCache",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine.detect_orphan_files",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine.detect_hotspots",
+      "tests/test_graph_engine.py:test_graph_engine_metrics_and_clusters",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine.compute_health_report",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine",
+      "tests/test_production.py:test_ci_fail_on_cycles_cli",
+      "skilly_core/cli.py:main",
+      "skilly_core/cli.py:print_banner",
+      "skilly_core/analyzer.py:ProjectAnalyzer.__init__",
+      "skilly_core/cache.py:AnalysisCache.save",
+      "skilly_core/cache.py:AnalysisCache._load",
+      "skilly_core/cli.py:_run_watch_loop",
+      "tests/test_v2_features.py:test_skills_json_and_cli_init_diff_and_doc_gate",
+      "skilly_core/cache.py:AnalysisCache.store",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine.compute_coupling_metrics",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine.find_dependency_path",
+      "skilly_core/cli.py:_compute_baseline_diff",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine._detect_cycles",
+      "skilly_core/cli.py:_snapshot_mtimes",
+      "skilly_core/graph_engine.py:KnowledgeGraphEngine.build_graph",
+      "file:skilly_core/graph_engine.py",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_makefile",
       "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_build_gradle",
-      "tests/test_manifest_extractor.py:test_manifest_extractor_package_json",
-      "skilly_core/models.py:GraphEdge",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_env_example",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_package_json",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_pom_xml",
-      "file:tests/test_manifest_extractor.py",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_package_swift",
+      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor._analyze_ts_tree",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_docker",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_pubspec",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._extract_exported_classes_and_types",
+      "skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor._analyze_rust",
+      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor._regex_fallback_extract",
       "file:skilly_core/extractors/manifest_extractor.py",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor",
-      "tests/test_manifest_extractor.py:test_manifest_extractor_skill_md",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_mix_exs",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor.extract",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_requirements_txt",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_gemfile",
+      "skilly_core/models.py:GraphEdge",
+      "skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor._analyze_java_kotlin",
+      "skilly_core/models.py:Skill.to_dict",
       "skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor",
+      "skilly_core/models.py:Skill",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_package_json",
       "tests/test_manifest_extractor.py:test_manifest_extractor_makefile_and_env",
       "skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor.extract",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_cargo_toml",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_pyproject_toml",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_skill_md",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_composer_json",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._detect_express_routes",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_cmake",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_github_workflows",
+      "tests/test_manifest_extractor.py:test_manifest_extractor_package_json",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._extract_exported_functions",
+      "tests/test_manifest_extractor.py:test_manifest_extractor_skill_md",
+      "tests/test_production.py:test_simple_toml_parse_multiline_lists",
       "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_go_mod",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_mix_exs",
-      "skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor._analyze_rust",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_makefile",
-      "skilly_core/models.py:Skill",
-      "file:skilly_core/extractors/polyglot_extractor.py",
-      "skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor._rel",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_pubspec",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_gemfile",
-      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._extract_exported_classes_and_types",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._rel",
-      "skilly_core/models.py:GraphNode",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor.extract",
-      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_docker",
-      "skilly_core/graph_engine.py:KnowledgeGraphEngine._detect_cycles",
-      "tests/test_production.py:test_analysis_cache",
-      "skilly_core/cache.py:AnalysisCache.save",
-      "dep:networkx",
-      "tests/test_graph_engine.py:test_graph_engine_cycle_detection",
-      "dep:tree-sitter",
-      "skilly_core/cache.py:AnalysisCache.compute_file_hash",
-      "skilly_core/graph_engine.py:KnowledgeGraphEngine.__init__",
-      "skilly_core/cache.py:AnalysisCache",
-      "skilly_core/graph_engine.py:KnowledgeGraphEngine.compute_coupling_metrics",
-      "skilly_core/graph_engine.py:KnowledgeGraphEngine._detect_clusters",
-      "skilly_core/analyzer.py:ProjectAnalyzer.analyze",
-      "skilly_core/cache.py:AnalysisCache.store",
-      "pyproject.toml",
-      "skilly_core/graph_engine.py:KnowledgeGraphEngine.detect_orphan_files",
-      "tests/test_graph_engine.py:test_graph_engine_metrics_and_clusters",
-      "skilly_core/analyzer.py:ProjectAnalyzer._resolve_graph_symbols",
-      "dep:rich",
-      "skilly_core/graph_engine.py:KnowledgeGraphEngine",
-      "dep:collections",
-      "dep:tree-sitter-languages",
-      "skilly_core/graph_engine.py:KnowledgeGraphEngine.build_graph",
-      "skilly_core/cache.py:AnalysisCache._load",
-      "file:tests/test_graph_engine.py",
-      "skilly_core/graph_engine.py:KnowledgeGraphEngine.compute_health_report",
-      "file:skilly_core/graph_engine.py",
-      "skilly_core/cache.py:AnalysisCache.__init__",
-      "skilly_core/models.py:ProjectSummary",
-      "dep:dataclasses",
-      "dep:enum",
-      "file:skilly_core/models.py",
-      "skilly_core/models.py:Skill.to_dict",
-      "skilly_core/models.py:GraphEdge.to_dict",
-      "skilly_core/models.py:ProjectAnalysisResult",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_composer_json",
       "skilly_core/models.py:GraphNode.to_dict",
-      "skilly_core/models.py:EdgeType",
-      "skilly_core/models.py:NodeType",
-      "class:str",
-      "skilly_core/models.py:HealthReport",
-      "skilly_core/models.py:ProjectAnalysisResult.to_dict",
-      "skilly_core/cache.py:AnalysisCache.get_cached",
-      "skilly_core/models.py:SkillCategory",
-      "class:Enum",
-      "skilly_core/models.py:ProjectSummary.to_dict",
-      "skilly_core/models.py:HealthReport.to_dict",
-      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._analyze_function",
-      "file:tests/test_python_extractor.py",
-      "skilly_core/extractors/python_extractor.py:PythonASTExtractor",
-      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._detect_cli_command",
-      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._analyze_file_ast",
-      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._extract_return_annotation",
-      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._extract_parameters",
-      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._detect_api_route",
-      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._is_dataclass_decorator",
-      "tests/test_python_extractor.py:test_python_ast_extractor",
-      "skilly_core/extractors/python_extractor.py:PythonASTExtractor.extract",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_pom_xml",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor",
+      "skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor._analyze_go",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_skill_md",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._simple_toml_parse",
+      "file:tests/test_manifest_extractor.py",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_script_file",
+      "skilly_core/models.py:GraphEdge.to_dict",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_env_example",
+      "skilly_core/models.py:GraphNode",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_openapi",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_pyproject_toml",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._rel",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_cargo_toml",
+      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor._detect_route_in_surroundings",
+      "skilly_core/extractors/manifest_extractor.py:ManifestExtractor._parse_setup_py",
+      "skilly_core/extractors/polyglot_extractor.py:PolyglotExtractor._rel",
       "skilly_core/extractors/python_extractor.py:PythonASTExtractor._resolve_python_import",
-      "file:skilly_core/extractors/python_extractor.py",
+      "tests/test_python_extractor.py:test_python_ast_extractor",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._extract_return_annotation",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._compute_complexity",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._extract_parameters",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._analyze_function",
       "skilly_core/extractors/python_extractor.py:PythonASTExtractor._analyze_class",
+      "file:skilly_core/extractors/python_extractor.py",
+      "file:tests/test_python_extractor.py",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._detect_cli_command",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._is_dataclass_decorator",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor.extract",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._analyze_file_ast",
       "dep:ast",
       "skilly_core/extractors/python_extractor.py:PythonASTExtractor._extract_calls",
+      "skilly_core/extractors/python_extractor.py:PythonASTExtractor._detect_api_route",
       "skilly_core/extractors/python_extractor.py:PythonASTExtractor._rel",
-      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._analyze_content",
-      "file:skilly_core/extractors/__init__.py",
-      "skilly_core/extractors/base.py:BaseExtractor.extract",
-      "dep:abc",
-      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor",
-      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor.extract",
-      "file:tests/test_javascript_extractor.py",
-      "tests/test_javascript_extractor.py:test_javascript_extractor",
-      "skilly_core/extractors/base.py:BaseExtractor.__init__",
-      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._detect_nextjs_routes",
-      "file:skilly_core/extractors/javascript_extractor.py",
-      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._rel",
-      "skilly_core/extractors/base.py:BaseExtractor",
-      "file:skilly_core/extractors/base.py",
-      "class:ABC",
-      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._extract_imports",
-      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor._regex_fallback_extract",
-      "tests/test_universal_engine.py:test_polyglot_project_analysis",
-      "file:tests/test_universal_engine.py",
-      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor.extract",
-      "tests/test_universal_engine.py:test_universal_polyglot_extractor",
-      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor._detect_route_in_surroundings",
       "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor.__init__",
-      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor._rel",
-      "file:skilly_core/extractors/universal_engine.py",
+      "class:ABC",
+      "tests/test_universal_engine.py:test_universal_polyglot_extractor",
+      "skilly_core/extractors/base.py:BaseExtractor.__init__",
       "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor._get_parser",
-      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor",
+      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor._rel",
+      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor.extract",
       "tests/test_v2_features.py:test_universal_polyglot_regex_fallback_without_treesitter",
-      "dep:re",
-      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor._analyze_ts_tree"
+      "skilly_core/extractors/base.py:BaseExtractor.extract",
+      "skilly_core/extractors/universal_engine.py:UniversalPolyglotExtractor",
+      "skilly_core/extractors/base.py:BaseExtractor",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._extract_imports",
+      "tests/test_javascript_extractor.py:test_javascript_extractor",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor.extract",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._detect_nextjs_routes",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._analyze_content",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor",
+      "skilly_core/extractors/javascript_extractor.py:JavaScriptExtractor._rel"
     ],
-    "Bin Domain": [
-      "dep:fs",
-      "file:bin/skilly-node.js",
-      "dep:child_process",
-      "dep:path",
-      "cmd:script:skilly-node_js",
-      "cmd:script:skilly_ps1"
+    "Tests Domain": [
+      "tests/test_ai_injector.py:test_ai_injector_selective_targets",
+      "scripts/stress_test.py:generate_synthetic_workload",
+      "tests/test_ai_injector.py:test_ai_injector_fresh_files",
+      "skilly_core/injectors/ai_injector.py:AIInjector.build_directive",
+      "tests/test_v2_1_features.py:test_fastapi_router_prefix_and_complexity",
+      "tests/test_v2_features.py:test_custom_clusters_and_coupling_metrics",
+      "skilly_core/analyzer.py:ProjectAnalyzer._load_gitignore",
+      "skilly_core/analyzer.py:ProjectAnalyzer._resolve_graph_symbols",
+      "tests/test_ai_injector.py:test_analyzer_write_artifacts_respects_no_inject",
+      "skilly_core/injectors/ai_injector.py:AIInjector._inject_file",
+      "tests/test_production.py:test_framework_detection_no_false_positives",
+      "tests/test_production.py:test_gitignore_no_false_positive_substring_match",
+      "tests/test_universal_engine.py:test_polyglot_project_analysis",
+      "tests/test_v2_1_features.py:test_nestjs_and_commonjs_extraction",
+      "skilly_core/injectors/ai_injector.py:AIInjector.__init__",
+      "skilly_core/injectors/ai_injector.py:AIInjector.inject_all",
+      "skilly_core/analyzer.py:ProjectAnalyzer._detect_frameworks",
+      "skilly_core/__init__.py:analyze_project",
+      "tests/test_production.py:test_github_workflows_and_scripts_skills",
+      "skilly_core/analyzer.py:ProjectAnalyzer",
+      "skilly_core/mcp_server.py:SkillyMCPServer.__init__",
+      "tests/test_v2_1_features.py:test_openapi_and_docker_compose_extraction",
+      "tests/test_ai_injector.py:test_ai_injector_preserves_existing_user_content",
+      "skilly_core/config.py:SkillyConfig.from_dict",
+      "tests/test_v2_features.py:test_symbol_resolution_eliminates_builtin_noise",
+      "scripts/stress_test.py:run_stress_test",
+      "tests/test_v2_features.py:test_incremental_cache_hits_and_invalidation",
+      "tests/test_ai_injector.py:test_ai_injector_idempotency",
+      "skilly_core/injectors/ai_injector.py:AIInjector",
+      "tests/test_production.py:test_python_relative_and_package_imports",
+      "tests/test_production.py:test_file_size_guard",
+      "skilly_core/config.py:SkillyConfig.load",
+      "skilly_core/config.py:SkillyConfig.to_dict",
+      "skilly_core/analyzer.py:ProjectAnalyzer.scan_files",
+      "skilly_core/analyzer.py:ProjectAnalyzer._is_ignored",
+      "skilly_core/config.py:SkillyConfig",
+      "tests/test_production.py:test_javascript_relative_import_edges"
     ],
     "Root Domain": [
+      "dep:networkx",
+      "dep:tree-sitter-languages",
+      "pyproject.toml",
+      "dep:rich",
+      "dep:tree-sitter",
       "dep:setuptools",
       "file:setup.py",
       "file:install.sh",
       "cmd:npm:start",
       "cmd:npm:test",
       "cmd:py_cli:skilly"
+    ],
+    "Bin Domain": [
+      "dep:path",
+      "file:bin/skilly-node.js",
+      "dep:fs",
+      "dep:child_process",
+      "cmd:script:skilly-node_js",
+      "cmd:script:skilly_ps1"
     ],
     ".github Domain": [
       "cmd:workflow:release_to_github",
@@ -595,7 +768,7 @@
       "id": "docker:compose:up",
       "name": "docker compose up",
       "category": "workflow",
-      "description": "Start containerized services defined in docker-compose",
+      "description": "Start containerized services (skilly)",
       "location": "docker-compose.yml",
       "signature": null,
       "parameters": [],
@@ -606,7 +779,11 @@
         "compose",
         "containers"
       ],
-      "metadata": {}
+      "metadata": {
+        "services": [
+          "skilly"
+        ]
+      }
     },
     {
       "id": "docker:build",
@@ -863,7 +1040,7 @@
       "name": "ProjectAnalyzer.write_artifacts",
       "category": "domain_service",
       "description": "Generates and writes artifacts selectively to the output directory.",
-      "location": "skilly_core/analyzer.py:436",
+      "location": "skilly_core/analyzer.py:441",
       "signature": "def write_artifacts(result: ProjectAnalysisResult, output_dir: Optional[Path | str], skills_file: str, graph_html_file: str, graph_json_file: str, graph_md_file: str, include_skills: bool, include_graph: bool, inject_ai: Optional[bool]) -> Dict[str, Path]",
       "parameters": [
         {
@@ -1240,10 +1417,233 @@
       }
     },
     {
+      "id": "skill:skilly_core/graph_engine.py:KnowledgeGraphEngine.resolve_node_ids",
+      "name": "KnowledgeGraphEngine.resolve_node_ids",
+      "category": "domain_service",
+      "description": "Resolve a node ID, file path, or symbol label to matching graph node IDs.",
+      "location": "skilly_core/graph_engine.py:319",
+      "signature": "def resolve_node_ids(query: str) -> List[str]",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str"
+        }
+      ],
+      "return_type": "List[str]",
+      "example_usage": "from skilly_core.graph_engine import KnowledgeGraphEngine\ninstance = KnowledgeGraphEngine(...)\nresult = instance.resolve_node_ids(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Resolve a node ID, file path, or symbol label to matching graph node IDs."
+      }
+    },
+    {
+      "id": "skill:skilly_core/graph_engine.py:KnowledgeGraphEngine.compute_impact",
+      "name": "KnowledgeGraphEngine.compute_impact",
+      "category": "domain_service",
+      "description": "Compute direct dependents, outbound dependencies, and transitive blast radius for a symbol or file.",
+      "location": "skilly_core/graph_engine.py:347",
+      "signature": "def compute_impact(query: str, max_depth: int) -> Dict[str, Any]",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "str"
+        },
+        {
+          "name": "max_depth",
+          "type": "int"
+        }
+      ],
+      "return_type": "Dict[str, Any]",
+      "example_usage": "from skilly_core.graph_engine import KnowledgeGraphEngine\ninstance = KnowledgeGraphEngine(...)\nresult = instance.compute_impact(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Compute direct dependents, outbound dependencies, and transitive blast radius for a symbol or file."
+      }
+    },
+    {
+      "id": "skill:skilly_core/graph_engine.py:KnowledgeGraphEngine.find_dependency_path",
+      "name": "KnowledgeGraphEngine.find_dependency_path",
+      "category": "domain_service",
+      "description": "Find shortest dependency path between two symbols or files.",
+      "location": "skilly_core/graph_engine.py:409",
+      "signature": "def find_dependency_path(source_query: str, target_query: str) -> Dict[str, Any]",
+      "parameters": [
+        {
+          "name": "source_query",
+          "type": "str"
+        },
+        {
+          "name": "target_query",
+          "type": "str"
+        }
+      ],
+      "return_type": "Dict[str, Any]",
+      "example_usage": "from skilly_core.graph_engine import KnowledgeGraphEngine\ninstance = KnowledgeGraphEngine(...)\nresult = instance.find_dependency_path(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Find shortest dependency path between two symbols or files."
+      }
+    },
+    {
+      "id": "skill:skilly_core/graph_engine.py:KnowledgeGraphEngine.detect_untested_modules",
+      "name": "KnowledgeGraphEngine.detect_untested_modules",
+      "category": "domain_service",
+      "description": "Identify source files that are not imported or exercised by any test file.",
+      "location": "skilly_core/graph_engine.py:461",
+      "signature": "def detect_untested_modules() -> List[str]",
+      "parameters": [],
+      "return_type": "List[str]",
+      "example_usage": "from skilly_core.graph_engine import KnowledgeGraphEngine\ninstance = KnowledgeGraphEngine(...)\nresult = instance.detect_untested_modules(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Identify source files that are not imported or exercised by any test file."
+      }
+    },
+    {
+      "id": "skill:skilly_core/graph_engine.py:KnowledgeGraphEngine.detect_hotspots",
+      "name": "KnowledgeGraphEngine.detect_hotspots",
+      "category": "domain_service",
+      "description": "Identify architectural risk hotspots combining PageRank centrality, coupling, and complexity.",
+      "location": "skilly_core/graph_engine.py:516",
+      "signature": "def detect_hotspots(top_n: int) -> List[Dict[str, Any]]",
+      "parameters": [
+        {
+          "name": "top_n",
+          "type": "int"
+        }
+      ],
+      "return_type": "List[Dict[str, Any]]",
+      "example_usage": "from skilly_core.graph_engine import KnowledgeGraphEngine\ninstance = KnowledgeGraphEngine(...)\nresult = instance.detect_hotspots(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Identify architectural risk hotspots combining PageRank centrality, coupling, and complexity."
+      }
+    },
+    {
+      "id": "skill:skilly_core/mcp_server.py:SkillyMCPServer",
+      "name": "SkillyMCPServer",
+      "category": "domain_service",
+      "description": "Deterministic JSON-RPC 2.0 MCP server backed by Skilly's ProjectAnalyzer.",
+      "location": "skilly_core/mcp_server.py:84",
+      "signature": "class SkillyMCPServer():",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.mcp_server import SkillyMCPServer\ninstance = SkillyMCPServer()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [],
+        "docstring": "Deterministic JSON-RPC 2.0 MCP server backed by Skilly's ProjectAnalyzer."
+      }
+    },
+    {
+      "id": "skill:skilly_core/mcp_server.py:SkillyMCPServer.call_tool",
+      "name": "SkillyMCPServer.call_tool",
+      "category": "domain_service",
+      "description": "Execute an MCP tool call and return structured JSON result.",
+      "location": "skilly_core/mcp_server.py:98",
+      "signature": "def call_tool(name: str, arguments: Optional[Dict[str, Any]]) -> Dict[str, Any]",
+      "parameters": [
+        {
+          "name": "name",
+          "type": "str"
+        },
+        {
+          "name": "arguments",
+          "type": "Optional[Dict[str, Any]]"
+        }
+      ],
+      "return_type": "Dict[str, Any]",
+      "example_usage": "from skilly_core.mcp_server import SkillyMCPServer\ninstance = SkillyMCPServer(...)\nresult = instance.call_tool(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Execute an MCP tool call and return structured JSON result."
+      }
+    },
+    {
+      "id": "skill:skilly_core/mcp_server.py:SkillyMCPServer.handle_message",
+      "name": "SkillyMCPServer.handle_message",
+      "category": "domain_service",
+      "description": "Process a single JSON-RPC 2.0 request and return response dict (or None for notifications).",
+      "location": "skilly_core/mcp_server.py:161",
+      "signature": "def handle_message(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]",
+      "parameters": [
+        {
+          "name": "msg",
+          "type": "Dict[str, Any]"
+        }
+      ],
+      "return_type": "Optional[Dict[str, Any]]",
+      "example_usage": "from skilly_core.mcp_server import SkillyMCPServer\ninstance = SkillyMCPServer(...)\nresult = instance.handle_message(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Process a single JSON-RPC 2.0 request and return response dict (or None for notifications)."
+      }
+    },
+    {
+      "id": "skill:skilly_core/mcp_server.py:SkillyMCPServer.serve_stdio",
+      "name": "SkillyMCPServer.serve_stdio",
+      "category": "domain_service",
+      "description": "Run blocking JSON-RPC 2.0 loop over stdin/stdout (newline-delimited JSON).",
+      "location": "skilly_core/mcp_server.py:214",
+      "signature": "def serve_stdio(stdin: Optional[TextIO], stdout: Optional[TextIO]) -> None",
+      "parameters": [
+        {
+          "name": "stdin",
+          "type": "Optional[TextIO]"
+        },
+        {
+          "name": "stdout",
+          "type": "Optional[TextIO]"
+        }
+      ],
+      "return_type": "None",
+      "example_usage": "from skilly_core.mcp_server import SkillyMCPServer\ninstance = SkillyMCPServer(...)\nresult = instance.serve_stdio(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": "Run blocking JSON-RPC 2.0 loop over stdin/stdout (newline-delimited JSON)."
+      }
+    },
+    {
       "id": "skill:skilly_core/models.py:SkillCategory",
       "name": "SkillCategory",
-      "category": "domain_service",
-      "description": "Service / component 'SkillCategory'",
+      "category": "data_model",
+      "description": "Data model / schema 'SkillCategory'",
       "location": "skilly_core/models.py:12",
       "signature": "class SkillCategory(str, Enum):",
       "parameters": [],
@@ -1252,7 +1652,7 @@
       "tags": [
         "python",
         "class",
-        "service"
+        "model"
       ],
       "metadata": {
         "bases": [
@@ -1265,8 +1665,8 @@
     {
       "id": "skill:skilly_core/models.py:NodeType",
       "name": "NodeType",
-      "category": "domain_service",
-      "description": "Service / component 'NodeType'",
+      "category": "data_model",
+      "description": "Data model / schema 'NodeType'",
       "location": "skilly_core/models.py:22",
       "signature": "class NodeType(str, Enum):",
       "parameters": [],
@@ -1275,7 +1675,7 @@
       "tags": [
         "python",
         "class",
-        "service"
+        "model"
       ],
       "metadata": {
         "bases": [
@@ -1288,8 +1688,8 @@
     {
       "id": "skill:skilly_core/models.py:EdgeType",
       "name": "EdgeType",
-      "category": "domain_service",
-      "description": "Service / component 'EdgeType'",
+      "category": "data_model",
+      "description": "Data model / schema 'EdgeType'",
       "location": "skilly_core/models.py:34",
       "signature": "class EdgeType(str, Enum):",
       "parameters": [],
@@ -1298,7 +1698,7 @@
       "tags": [
         "python",
         "class",
-        "service"
+        "model"
       ],
       "metadata": {
         "bases": [
@@ -1817,6 +2217,50 @@
       }
     },
     {
+      "id": "skill:skilly_core/generators/sarif_generator.py:SARIFGenerator",
+      "name": "SARIFGenerator",
+      "category": "domain_service",
+      "description": "Generates SARIF v2.1.0 JSON reports from ProjectAnalysisResult.",
+      "location": "skilly_core/generators/sarif_generator.py:46",
+      "signature": "class SARIFGenerator():",
+      "parameters": [],
+      "return_type": null,
+      "example_usage": "from skilly_core.generators.sarif_generator import SARIFGenerator\ninstance = SARIFGenerator()",
+      "tags": [
+        "python",
+        "class",
+        "service"
+      ],
+      "metadata": {
+        "bases": [],
+        "docstring": "Generates SARIF v2.1.0 JSON reports from ProjectAnalysisResult."
+      }
+    },
+    {
+      "id": "skill:skilly_core/generators/sarif_generator.py:SARIFGenerator.generate",
+      "name": "SARIFGenerator.generate",
+      "category": "domain_service",
+      "description": "Function `SARIFGenerator.generate` in skilly_core/generators/sarif_generator.py",
+      "location": "skilly_core/generators/sarif_generator.py:49",
+      "signature": "def generate(result: ProjectAnalysisResult) -> str",
+      "parameters": [
+        {
+          "name": "result",
+          "type": "ProjectAnalysisResult"
+        }
+      ],
+      "return_type": "str",
+      "example_usage": "from skilly_core.generators.sarif_generator import SARIFGenerator\ninstance = SARIFGenerator(...)\nresult = instance.generate(...)",
+      "tags": [
+        "python",
+        "function",
+        "sync"
+      ],
+      "metadata": {
+        "docstring": ""
+      }
+    },
+    {
       "id": "skill:skilly_core/generators/skills_generator.py:SkillsGenerator",
       "name": "SkillsGenerator",
       "category": "domain_service",
@@ -1865,7 +2309,7 @@
       "name": "SkillsGenerator.generate",
       "category": "domain_service",
       "description": "Function `SkillsGenerator.generate` in skilly_core/generators/skills_generator.py",
-      "location": "skilly_core/generators/skills_generator.py:33",
+      "location": "skilly_core/generators/skills_generator.py:35",
       "signature": "def generate(result: ProjectAnalysisResult) -> str",
       "parameters": [
         {
@@ -1933,7 +2377,7 @@
       "name": "AIInjector.inject_all",
       "category": "domain_service",
       "description": "Inject Skilly context into all enabled AI coding assistants.",
-      "location": "skilly_core/injectors/ai_injector.py:104",
+      "location": "skilly_core/injectors/ai_injector.py:105",
       "signature": "def inject_all(target_dir: Path, result: ProjectAnalysisResult) -> Dict[str, Path]",
       "parameters": [
         {

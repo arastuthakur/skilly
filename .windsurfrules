@@ -6,15 +6,16 @@
 
 ### Available Project Capabilities & Ground Truth
 - **Executable Commands & API Routes**: See [`skills.md`](skills.md) (human-readable) and [`skills.json`](skills.json) (structured schema) for full runnable CLI workflows, curl endpoint invocations, domain models, and exported services.
-- **Architectural Topology & Hubs**: See [`knowledge_graph.md`](knowledge_graph.md) and [`knowledge_graph.json`](knowledge_graph.json) for PageRank central components, betweenness bottlenecks, and dependency relationships.
+- **Architectural Topology & Hubs**: See [`knowledge_graph.md`](knowledge_graph.md) and [`knowledge_graph.json`](knowledge_graph.json) for PageRank central components, betweenness bottlenecks, risk hotspots, and dependency relationships.
 - **Visual Graph**: See [`knowledge_graph.html`](knowledge_graph.html) for an interactive 4K force-directed map of all codebase entities.
+- **Live MCP Server & CLI Queries**: Run `skilly . --mcp` for live JSON-RPC graph queries, or `skilly . --impact <symbol>` / `skilly . --query <term>` for instant blast-radius analysis.
 
 ### Codebase Overview
 - **Architecture Health**: `A+` (100/100 - Grade A+ (100/100): Acyclic architecture with high integrity.)
-- **Total Cataloged Skills**: `61`
-- **Languages**: PowerShell (2), Shell (1), HTML (1), Python (33), JavaScript (1)
+- **Total Cataloged Skills**: `72`
+- **Languages**: PowerShell (2), Shell (1), HTML (1), Python (36), JavaScript (1)
 - **Frameworks / Tooling**: Docker, Pytest
-- **Knowledge Graph Entities**: `238 nodes, 730 relations`
+- **Knowledge Graph Entities**: `262 nodes, 831 relations`
 
 ### Execution Guidelines for AI Agents
 1. When asked how to build, test, or run this project, use the exact commands documented in `skills.md`.

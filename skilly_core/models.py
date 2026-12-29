@@ -179,6 +179,8 @@ class ProjectAnalysisResult:
     health: HealthReport = field(default_factory=HealthReport)
     orphan_files: List[str] = field(default_factory=list)
     coupling_metrics: Dict[str, Any] = field(default_factory=dict)
+    untested_modules: List[str] = field(default_factory=list)
+    hotspots: List[Dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -190,4 +192,6 @@ class ProjectAnalysisResult:
             "circular_dependencies": self.circular_dependencies,
             "orphan_files": self.orphan_files,
             "coupling_metrics": self.coupling_metrics,
+            "untested_modules": self.untested_modules,
+            "hotspots": self.hotspots,
         }

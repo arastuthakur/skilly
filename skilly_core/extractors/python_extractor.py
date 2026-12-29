@@ -138,14 +138,39 @@ class PythonASTExtractor(BaseExtractor):
         nodes: List[GraphNode] = []
         edges: List[GraphEdge] = []
 
-        is_test_file = "test" in path.name.lower() or "tests" in rel_path.lower().split("/")
+        fname_lower = path.name.lower()
+        is_test_file = (
+            fname_lower.startswith("test_")
+            or "_test." in fname_lower
+            or fname_lower == "tests.py"
+            or "tests" in rel_path.lower().split("/")
+        )
 
-        # Track imports and local symbol definitions
+        # Track imports, local symbol definitions, and APIRouter prefixes
         imported_symbols: Dict[str, str] = {}  # alias/symbol -> target node id or module
         local_defs: Set[str] = set()
+        router_prefixes: Dict[str, str] = {}
         for child in ast.iter_child_nodes(tree):
             if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 local_defs.add(child.name)
+            elif isinstance(child, ast.Assign) and isinstance(child.value, ast.Call):
+                call_func = child.value.func
+                func_name = (
+                    call_func.id if isinstance(call_func, ast.Name)
+                    else (call_func.attr if isinstance(call_func, ast.Attribute) else "")
+                )
+                if func_name in ("APIRouter", "Blueprint"):
+                    prefix_val = ""
+                    for kw in child.value.keywords:
+                        if kw.arg in ("prefix", "url_prefix") and isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str):
+                            prefix_val = kw.value.value
+                            break
+                    if not prefix_val and child.value.args and isinstance(child.value.args[0], ast.Constant) and isinstance(child.value.args[0].value, str) and func_name == "APIRouter":
+                        prefix_val = child.value.args[0].value
+                    if prefix_val:
+                        for tgt in child.targets:
+                            if isinstance(tgt, ast.Name):
+                                router_prefixes[tgt.id] = prefix_val.rstrip("/")
 
         for node in ast.iter_child_nodes(tree):
             # Imports
@@ -199,6 +224,7 @@ class PythonASTExtractor(BaseExtractor):
                 cls_skills, cls_nodes, cls_edges = self._analyze_class(
                     node, rel_path, file_node_id, is_test_file,
                     local_defs=local_defs, imported_symbols=imported_symbols,
+                    router_prefixes=router_prefixes,
                 )
                 skills.extend(cls_skills)
                 nodes.extend(cls_nodes)
@@ -209,6 +235,7 @@ class PythonASTExtractor(BaseExtractor):
                 fn_skills, fn_nodes, fn_edges = self._analyze_function(
                     node, rel_path, file_node_id, parent_class=None, is_test_file=is_test_file,
                     local_defs=local_defs, imported_symbols=imported_symbols,
+                    router_prefixes=router_prefixes,
                 )
                 skills.extend(fn_skills)
                 nodes.extend(fn_nodes)
@@ -224,6 +251,7 @@ class PythonASTExtractor(BaseExtractor):
         is_test_file: bool,
         local_defs: Optional[Set[str]] = None,
         imported_symbols: Optional[Dict[str, str]] = None,
+        router_prefixes: Optional[Dict[str, str]] = None,
     ) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]:
         skills: List[Skill] = []
         nodes: List[GraphNode] = []
@@ -242,7 +270,7 @@ class PythonASTExtractor(BaseExtractor):
                 bases.append(b.attr)
 
         is_data_model = any(
-            b in ("BaseModel", "Base", "Model", "Schema", "NamedTuple", "TypedDict") for b in bases
+            b in ("BaseModel", "Base", "Model", "Schema", "NamedTuple", "TypedDict", "Enum", "IntEnum", "StrEnum", "SQLModel", "DeclarativeBase") for b in bases
         ) or any(self._is_dataclass_decorator(d) for d in node.decorator_list)
 
         node_type = NodeType.DATA_MODEL if is_data_model else NodeType.CLASS
@@ -291,6 +319,7 @@ class PythonASTExtractor(BaseExtractor):
                 fn_skills, fn_nodes, fn_edges = self._analyze_function(
                     item, rel_path, file_node_id, parent_class=cls_name, is_test_file=is_test_file,
                     local_defs=local_defs, imported_symbols=imported_symbols, class_methods=class_methods,
+                    router_prefixes=router_prefixes,
                 )
                 skills.extend(fn_skills)
                 nodes.extend(fn_nodes)
@@ -311,6 +340,7 @@ class PythonASTExtractor(BaseExtractor):
         local_defs: Optional[Set[str]] = None,
         imported_symbols: Optional[Dict[str, str]] = None,
         class_methods: Optional[Set[str]] = None,
+        router_prefixes: Optional[Dict[str, str]] = None,
     ) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]:
         skills: List[Skill] = []
         nodes: List[GraphNode] = []
@@ -331,8 +361,9 @@ class PythonASTExtractor(BaseExtractor):
             sig += f" -> {ret_type}"
 
         # Decorator analysis: API route detection (FastAPI, Flask, etc.)
-        route_info = self._detect_api_route(node.decorator_list)
+        route_info = self._detect_api_route(node.decorator_list, router_prefixes=router_prefixes)
         cli_info = self._detect_cli_command(node.decorator_list, fn_name)
+        complexity = self._compute_complexity(node)
 
         fn_node_id = f"{rel_path}:{full_name}"
         node_type = NodeType.ENDPOINT if route_info else (NodeType.CLI if cli_info else NodeType.FUNCTION)
@@ -346,7 +377,7 @@ class PythonASTExtractor(BaseExtractor):
             file_path=rel_path,
             line=node.lineno,
             description=desc,
-            metadata={"is_async": is_async, "signature": sig, "params": params, "returns": ret_type},
+            metadata={"is_async": is_async, "signature": sig, "params": params, "returns": ret_type, "complexity": complexity},
         )
         nodes.append(fn_node)
         edges.append(GraphEdge(source=file_node_id, target=fn_node_id, type=EdgeType.EXPOSES))
@@ -458,18 +489,28 @@ class PythonASTExtractor(BaseExtractor):
         except Exception:
             return None
 
-    def _detect_api_route(self, decorators: List[ast.expr]) -> Optional[Dict[str, str]]:
-        """Detects FastAPI / Flask / Starlette / Bottle route decorators."""
+    def _detect_api_route(
+        self,
+        decorators: List[ast.expr],
+        router_prefixes: Optional[Dict[str, str]] = None,
+    ) -> Optional[Dict[str, str]]:
+        """Detects FastAPI / Flask / Starlette / Bottle route decorators with router prefix resolution."""
         http_methods = {"get", "post", "put", "delete", "patch", "options", "head"}
+        prefixes = router_prefixes or {}
         for dec in decorators:
             # e.g., @app.get("/users") or @router.post("/items")
             if isinstance(dec, ast.Call):
                 func = dec.func
                 method = ""
+                router_obj = ""
                 if isinstance(func, ast.Attribute) and func.attr.lower() in http_methods:
                     method = func.attr.upper()
+                    if isinstance(func.value, ast.Name):
+                        router_obj = func.value.id
                 elif isinstance(func, ast.Attribute) and func.attr.lower() == "route":
                     method = "GET"  # default Flask
+                    if isinstance(func.value, ast.Name):
+                        router_obj = func.value.id
                     for kw in dec.keywords:
                         if kw.arg == "methods" and isinstance(kw.value, (ast.List, ast.Tuple)):
                             methods_list = [str(elt.value).upper() for elt in kw.value.elts if isinstance(elt, ast.Constant) and isinstance(elt.value, str)]
@@ -485,8 +526,25 @@ class PythonASTExtractor(BaseExtractor):
                             if kw.arg in ("path", "rule") and isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str):
                                 route_path = kw.value.value
                                 break
+                    prefix = prefixes.get(router_obj, "")
+                    if prefix:
+                        joined = f"{prefix.rstrip('/')}/{route_path.lstrip('/')}" if route_path != "/" else (prefix or "/")
+                        route_path = joined if joined.startswith("/") else f"/{joined}"
                     return {"method": method, "path": route_path, "summary": f"{method} {route_path}"}
         return None
+
+    @staticmethod
+    def _compute_complexity(func_node: ast.AST) -> int:
+        """Compute McCabe cyclomatic complexity for a Python function AST node."""
+        complexity = 1
+        for child in ast.walk(func_node):
+            if isinstance(child, (ast.If, ast.For, ast.AsyncFor, ast.While, ast.ExceptHandler, ast.With, ast.AsyncWith, ast.Assert, ast.IfExp)):
+                complexity += 1
+            elif isinstance(child, ast.comprehension):
+                complexity += len(child.ifs)
+            elif isinstance(child, ast.BoolOp):
+                complexity += max(0, len(child.values) - 1)
+        return complexity
 
     def _detect_cli_command(self, decorators: List[ast.expr], fn_name: str) -> Optional[Dict[str, str]]:
         """Detects Click / Typer CLI command decorators."""

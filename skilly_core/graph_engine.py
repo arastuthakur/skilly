@@ -315,3 +315,236 @@ class KnowledgeGraphEngine:
             "max_fan_in": max(in_degrees),
             "max_fan_out": max(out_degrees),
         }
+
+    def resolve_node_ids(self, query: str) -> List[str]:
+        """Resolve a node ID, file path, or symbol label to matching graph node IDs."""
+        q = query.strip()
+        if not q:
+            return []
+        if q in self.nodes_by_id:
+            return [q]
+        if f"file:{q}" in self.nodes_by_id:
+            return [f"file:{q}"]
+
+        q_lower = q.lower().replace("\\", "/")
+        exact_label: List[str] = []
+        suffix_match: List[str] = []
+        partial_match: List[str] = []
+
+        for nid, node in self.nodes_by_id.items():
+            nid_l = nid.lower()
+            lbl_l = node.label.lower()
+            fp_l = (node.file_path or "").lower().replace("\\", "/")
+            if lbl_l == q_lower or fp_l == q_lower:
+                exact_label.append(nid)
+            elif nid_l.endswith(f":{q_lower}") or nid_l.endswith(f"/{q_lower}") or fp_l.endswith(f"/{q_lower}"):
+                suffix_match.append(nid)
+            elif q_lower in lbl_l or q_lower in nid_l:
+                partial_match.append(nid)
+
+        return exact_label or suffix_match or partial_match
+
+    def compute_impact(self, query: str, max_depth: int = 4) -> Dict[str, Any]:
+        """Compute direct dependents, outbound dependencies, and transitive blast radius for a symbol or file."""
+        matches = self.resolve_node_ids(query)
+        if not matches:
+            return {"query": query, "found": False, "matches": [], "blast_radius": []}
+
+        # Prefer highest-importance match as primary root, include all matches in BFS
+        matches_sorted = sorted(
+            matches,
+            key=lambda nid: self.nodes_by_id[nid].importance_score,
+            reverse=True,
+        )
+        primary_id = matches_sorted[0]
+        primary = self.nodes_by_id[primary_id]
+
+        direct_in = [
+            {"id": u, "label": self.nodes_by_id[u].label, "type": self.nodes_by_id[u].type.value, "relation": d.get("type", "")}
+            for u, _, d in self.graph.in_edges(primary_id, data=True)
+            if u in self.nodes_by_id
+        ]
+        direct_out = [
+            {"id": v, "label": self.nodes_by_id[v].label, "type": self.nodes_by_id[v].type.value, "relation": d.get("type", "")}
+            for _, v, d in self.graph.out_edges(primary_id, data=True)
+            if v in self.nodes_by_id
+        ]
+
+        # Transitive upstream blast radius via BFS on reversed graph
+        rev = self.graph.reverse(copy=False)
+        visited: Dict[str, int] = {primary_id: 0}
+        queue: List[Tuple[str, int]] = [(primary_id, 0)]
+        blast: List[Dict[str, Any]] = []
+
+        while queue:
+            curr, depth = queue.pop(0)
+            if depth >= max_depth:
+                continue
+            for nbr in rev.neighbors(curr):
+                if nbr not in visited:
+                    visited[nbr] = depth + 1
+                    queue.append((nbr, depth + 1))
+                    n_obj = self.nodes_by_id.get(nbr)
+                    if n_obj:
+                        blast.append({
+                            "id": nbr,
+                            "label": n_obj.label,
+                            "type": n_obj.type.value if hasattr(n_obj.type, "value") else str(n_obj.type),
+                            "file_path": n_obj.file_path,
+                            "hops": depth + 1,
+                        })
+
+        blast.sort(key=lambda x: (x["hops"], x["label"]))
+        return {
+            "query": query,
+            "found": True,
+            "node": primary.to_dict(),
+            "other_matches": matches_sorted[1:10],
+            "direct_inbound": direct_in,
+            "direct_outbound": direct_out,
+            "blast_radius_count": len(blast),
+            "blast_radius": blast[:50],
+        }
+
+    def find_dependency_path(self, source_query: str, target_query: str) -> Dict[str, Any]:
+        """Find shortest dependency path between two symbols or files."""
+        src_matches = self.resolve_node_ids(source_query)
+        tgt_matches = self.resolve_node_ids(target_query)
+        if not src_matches or not tgt_matches:
+            return {
+                "found": False,
+                "source_matches": src_matches[:5],
+                "target_matches": tgt_matches[:5],
+                "path": [],
+            }
+
+        best_path: Optional[List[str]] = None
+        for s in src_matches[:5]:
+            for t in tgt_matches[:5]:
+                try:
+                    p = nx.shortest_path(self.graph, s, t)
+                    if best_path is None or len(p) < len(best_path):
+                        best_path = p
+                except nx.NetworkXNoPath:
+                    continue
+
+        if best_path is None:
+            return {
+                "found": False,
+                "source": src_matches[0],
+                "target": tgt_matches[0],
+                "path": [],
+            }
+
+        detailed = []
+        for idx, nid in enumerate(best_path):
+            node = self.nodes_by_id.get(nid)
+            edge_type = None
+            if idx + 1 < len(best_path):
+                edge_data = self.graph.get_edge_data(nid, best_path[idx + 1]) or {}
+                edge_type = edge_data.get("type")
+            detailed.append({
+                "id": nid,
+                "label": node.label if node else nid,
+                "type": node.type.value if node and hasattr(node.type, "value") else "module",
+                "edge_to_next": edge_type,
+            })
+
+        return {
+            "found": True,
+            "source": best_path[0],
+            "target": best_path[-1],
+            "hops": len(best_path) - 1,
+            "path": detailed,
+        }
+
+    def detect_untested_modules(self) -> List[str]:
+        """Identify source files that are not imported or exercised by any test file."""
+        source_exts = (".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".go", ".rs", ".java", ".kt")
+        ignore_names = {"__init__.py", "setup.py", "conftest.py"}
+        test_file_nodes: List[str] = []
+        candidate_files: Dict[str, str] = {}  # file_node_id -> file_path
+
+        for nid, node in self.nodes_by_id.items():
+            if node.type != NodeType.FILE or not node.file_path:
+                continue
+            fp = node.file_path.replace("\\", "/")
+            fname = fp.rsplit("/", 1)[-1].lower()
+            is_test = (
+                fname.startswith("test_")
+                or "_test." in fname
+                or ".test." in fname
+                or ".spec." in fname
+                or "_spec." in fname
+                or fname == "tests.py"
+                or fp.startswith("tests/")
+                or "/tests/" in fp
+                or "/__tests__/" in fp
+            )
+            if is_test:
+                test_file_nodes.append(nid)
+            elif fp.endswith(source_exts) and fname not in ignore_names and not fp.startswith("scripts/"):
+                candidate_files[nid] = fp
+
+        if not test_file_nodes:
+            return []
+
+        tested_file_ids: Set[str] = set()
+        for t_nid in test_file_nodes:
+            # Direct imports & calls from test file
+            for _, target in self.graph.out_edges(t_nid):
+                tnode = self.nodes_by_id.get(target)
+                if not tnode:
+                    continue
+                if tnode.type == NodeType.FILE:
+                    tested_file_ids.add(target)
+                elif tnode.file_path:
+                    tested_file_ids.add(f"file:{tnode.file_path}")
+            # Also check symbols defined in test file calling into source files
+            for _, sym in self.graph.out_edges(t_nid):
+                for _, callee in self.graph.out_edges(sym):
+                    cnode = self.nodes_by_id.get(callee)
+                    if cnode and cnode.file_path:
+                        tested_file_ids.add(f"file:{cnode.file_path}")
+
+        untested = [
+            fp for nid, fp in candidate_files.items()
+            if nid not in tested_file_ids
+        ]
+        return sorted(untested)
+
+    def detect_hotspots(self, top_n: int = 10) -> List[Dict[str, Any]]:
+        """Identify architectural risk hotspots combining PageRank centrality, coupling, and complexity."""
+        scored: List[Dict[str, Any]] = []
+        for nid, node in self.nodes_by_id.items():
+            if node.type in (NodeType.DEPENDENCY, NodeType.CONFIG):
+                continue
+            complexity = int((node.metadata or {}).get("complexity", 1) or 1)
+            lines = int((node.metadata or {}).get("lines", 0) or 0)
+            degree = node.in_degree + node.out_degree
+            if degree == 0 and complexity <= 2:
+                continue
+            # Deterministic risk score: centrality + degree + cyclomatic complexity
+            risk = round(
+                (node.importance_score * 100.0)
+                + (node.betweenness_centrality * 50.0)
+                + (degree * 0.4)
+                + (max(0, complexity - 1) * 0.8),
+                2,
+            )
+            scored.append({
+                "id": nid,
+                "label": node.label,
+                "type": node.type.value if hasattr(node.type, "value") else str(node.type),
+                "file_path": node.file_path,
+                "line": node.line,
+                "risk_score": risk,
+                "complexity": complexity,
+                "lines": lines,
+                "in_degree": node.in_degree,
+                "out_degree": node.out_degree,
+                "pagerank": round(node.importance_score, 5),
+            })
+
+        scored.sort(key=lambda x: x["risk_score"], reverse=True)
+        return scored[:top_n]

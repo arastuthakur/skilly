@@ -19,8 +19,8 @@ from skilly_core.cli import main
 from skilly_core.config import SkillyConfig
 
 
-def test_version_is_2_0_0():
-    assert __version__ == "2.0.0"
+def test_version_is_2_x():
+    assert __version__ == "2.1.0"
 
 
 def test_pyproject_tool_skilly_config_loading(tmp_path: Path):
@@ -169,7 +169,7 @@ def test_skills_json_and_cli_init_diff_and_doc_gate(tmp_path: Path, capsys):
     main([str(tmp_path), "-o", str(out_dir), "--diff", str(skills_json_path), "--json-summary", "--no-inject-ai", "--quiet"])
     captured = capsys.readouterr()
     summary_data = json.loads(captured.out)
-    assert summary_data["version"] == "2.0.0"
+    assert summary_data["version"] == "2.1.0"
     assert summary_data["diff"]["skills_delta"] == 1
     assert "skill:mod.py:c" in summary_data["diff"]["skills_added"]
 

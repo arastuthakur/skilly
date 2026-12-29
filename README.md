@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/skilly-ai/"><img src="https://img.shields.io/badge/PyPI-v2.0.0-0284c7?style=flat-square&logo=pypi&logoColor=white" alt="PyPI Package"/></a>
-  <a href="https://www.npmjs.com/package/skilly-ai"><img src="https://img.shields.io/badge/npm-v2.0.0-cb3837?style=flat-square&logo=npm&logoColor=white" alt="npm Package"/></a>
+  <a href="https://pypi.org/project/skilly-ai/"><img src="https://img.shields.io/badge/PyPI-v2.1.0-0284c7?style=flat-square&logo=pypi&logoColor=white" alt="PyPI Package"/></a>
+  <a href="https://www.npmjs.com/package/skilly-ai"><img src="https://img.shields.io/badge/npm-v2.1.0-cb3837?style=flat-square&logo=npm&logoColor=white" alt="npm Package"/></a>
   <a href="https://pypi.org/project/skilly-ai/"><img src="https://img.shields.io/badge/Python-≥3.9-10b981?style=flat-square&logo=python&logoColor=white" alt="Python Versions"/></a>
-  <a href="https://github.com/arastuthakur/skilly"><img src="https://img.shields.io/badge/Release-v2.0.0-blue?style=flat-square" alt="Release v2.0.0"/></a>
+  <a href="https://github.com/arastuthakur/skilly"><img src="https://img.shields.io/badge/Release-v2.1.0-blue?style=flat-square" alt="Release v2.1.0"/></a>
   <a href="https://github.com/arastuthakur/skilly/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License"/></a>
 </p>
 
@@ -42,7 +42,16 @@ Skilly also autonomously injects codebase capabilities directly into leading AI 
 
 ---
 
-## What's New in v2.0.0
+## What's New in v2.1.0
+
+- **Zero-Dependency Live MCP Server (`--mcp`)**: Run `skilly . --mcp` (or `npx skilly-ai . --mcp`) to expose 6 live JSON-RPC 2.0 tools (`get_project_summary`, `search_skills`, `get_symbol_impact`, `find_dependency_path`, `get_circular_dependencies`, `refresh_analysis`) directly to Claude Code, Cursor, Antigravity, Windsurf, and Cline.
+- **Transitive Blast Radius & Path Tracing (`--impact`, `--path`, `--query`)**: Instantly compute all upstream callers/importers impacted by changing a file or symbol (`skilly . --impact <symbol>`), trace shortest dependency paths (`skilly . --path <src> <dst>`), or search skills (`skilly . --query <term>`).
+- **Complexity Hotspots & Untested Module Detection**: Computes McCabe cyclomatic complexity per function, ranks architectural risk hotspots (`complexity x centrality`), and maps test imports to highlight untested source modules.
+- **SARIF v2.1.0 Code Scanning Export (`--sarif`)**: Emit OASIS SARIF 2.1.0 reports (`skilly . --sarif report.sarif`) for circular dependencies, complexity hotspots, orphan files, and untested modules.
+- **Deeper Framework & Spec Parsing**: Resolves FastAPI `APIRouter(prefix=...)` routes, NestJS `@Controller` / `@Get`/`@Post` decorators, CommonJS `exports.*`, OpenAPI/Swagger endpoints (`openapi.json`/`openapi.yaml`), and `docker-compose.yml` services.
+- **Visualizer v2.1**: Adds a **Blast Radius** isolation button and transitive upstream impact count inside the node inspector.
+
+### Previous Highlights (v2.0.0)
 
 - **Noise-Free Cross-File Symbol Resolution**: Resolves Python/JS call sites and inheritance links directly to defined project symbols while eliminating builtin/stdlib call noise (`len`, `append`, `str`, etc.) from PageRank hubs.
 - **True Incremental SHA-256 Caching**: Per-file content hashing skips unchanged files across runs and automatically invalidates on file edits or cache schema updates.
@@ -335,6 +344,11 @@ Options:
   --watch                             Watch target directory for changes and regenerate artifacts
   --diff PATH                         Compare current analysis against baseline skills.json / knowledge_graph.json
   --init                              Initialize a starter .skilly.json configuration file
+  --mcp                               Start a zero-dependency stdio MCP server for AI coding agents
+  --impact TARGET                     Compute direct dependents and transitive blast radius for a symbol/file
+  --query TEXT                        Search extracted skills and capabilities by keyword
+  --path SOURCE TARGET                Trace shortest dependency path between two symbols or files
+  --sarif PATH                        Write a SARIF v2.1.0 diagnostics report to the specified file path
   -c, --config PATH                   Path to .skilly.json, .skilly.yaml, or pyproject.toml
   --fail-on-grade [A+|A|B|C|D]        Fail with exit code 2 if architecture health is below grade
   --fail-on-cycles                    Fail with exit code 2 if circular dependencies are detected
@@ -381,7 +395,7 @@ python scripts/stress_test.py
 ```
 
 ```
-============================= 34 passed in 1.73s ==============================
+============================= 39 passed in 9.83s ==============================
 ```
 
 ---

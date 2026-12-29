@@ -96,6 +96,9 @@ class ManifestExtractor(BaseExtractor):
             elif name == "mix.exs":
                 s, n, e = self._parse_mix_exs(path)
                 skills.extend(s); nodes.extend(n); edges.extend(e)
+            elif name in ("openapi.json", "swagger.json", "openapi.yaml", "openapi.yml", "swagger.yaml", "swagger.yml"):
+                s, n, e = self._parse_openapi(path)
+                skills.extend(s); nodes.extend(n); edges.extend(e)
 
         return skills, nodes, edges
 
@@ -532,15 +535,23 @@ class ManifestExtractor(BaseExtractor):
         try:
             name = path.name.lower()
             if "compose" in name:
+                content = path.read_text(encoding="utf-8", errors="ignore")
+                svc_names = re.findall(r"^  ([a-zA-Z0-9_-]+):\s*$", content, re.MULTILINE)
+                svc_desc = (
+                    f"Start containerized services ({', '.join(svc_names[:6])})"
+                    if svc_names
+                    else "Start containerized services defined in docker-compose"
+                )
                 skills.append(
                     Skill(
                         id="docker:compose:up",
                         name="docker compose up",
                         category=SkillCategory.WORKFLOW,
-                        description="Start containerized services defined in docker-compose",
+                        description=svc_desc,
                         location=rel_path,
                         example_usage="docker compose up -d",
                         tags=["docker", "compose", "containers"],
+                        metadata={"services": svc_names},
                     )
                 )
             else:
@@ -871,6 +882,89 @@ class ManifestExtractor(BaseExtractor):
                     description=description,
                 )
             )
+        except Exception:
+            pass
+        return skills, nodes, edges
+
+    def _parse_openapi(self, path: Path) -> Tuple[List[Skill], List[GraphNode], List[GraphEdge]]:
+        """Extract API endpoint skills from OpenAPI / Swagger JSON or YAML specifications."""
+        skills, nodes, edges = [], [], []
+        rel_path = self._rel(path)
+        http_methods = {"get", "post", "put", "delete", "patch", "options", "head"}
+        try:
+            content = path.read_text(encoding="utf-8", errors="ignore")
+            data: Dict[str, Any] = {}
+            if path.suffix.lower() == ".json":
+                data = json.loads(content)
+            else:
+                try:
+                    import yaml
+                    data = yaml.safe_load(content) or {}
+                except ImportError:
+                    # Lightweight regex fallback for OpenAPI YAML paths
+                    current_path = ""
+                    for idx, raw_line in enumerate(content.splitlines(), 1):
+                        p_match = re.match(r"^  (/[^:\s]+):\s*$", raw_line)
+                        if p_match:
+                            current_path = p_match.group(1)
+                            continue
+                        m_match = re.match(r"^    (get|post|put|delete|patch):\s*$", raw_line, re.IGNORECASE)
+                        if m_match and current_path:
+                            method = m_match.group(1).upper()
+                            skill_id = f"openapi:{method}:{current_path}"
+                            skills.append(
+                                Skill(
+                                    id=skill_id,
+                                    name=f"API: {method} {current_path}",
+                                    category=SkillCategory.API_ENDPOINT,
+                                    description=f"OpenAPI specification endpoint {method} {current_path}",
+                                    location=f"{rel_path}:{idx}",
+                                    signature=f"{method} {current_path}",
+                                    example_usage=f"curl -X {method} http://localhost:8000{current_path}",
+                                    tags=["api", "openapi", method.lower()],
+                                )
+                            )
+                            ep_node = GraphNode(
+                                id=f"endpoint:{skill_id}",
+                                label=f"{method} {current_path}",
+                                type=NodeType.ENDPOINT,
+                                file_path=rel_path,
+                                line=idx,
+                                description=f"OpenAPI {method} {current_path}",
+                            )
+                            nodes.append(ep_node)
+                    return skills, nodes, edges
+
+            paths_obj = data.get("paths", {})
+            if isinstance(paths_obj, dict):
+                for route_path, path_item in paths_obj.items():
+                    if not isinstance(path_item, dict):
+                        continue
+                    for method_raw, op in path_item.items():
+                        if method_raw.lower() in http_methods and isinstance(op, dict):
+                            method = method_raw.upper()
+                            summary = op.get("summary") or op.get("description") or f"OpenAPI endpoint {method} {route_path}"
+                            skill_id = f"openapi:{method}:{route_path}"
+                            skills.append(
+                                Skill(
+                                    id=skill_id,
+                                    name=f"API: {method} {route_path}",
+                                    category=SkillCategory.API_ENDPOINT,
+                                    description=str(summary).strip().splitlines()[0],
+                                    location=rel_path,
+                                    signature=f"{method} {route_path}",
+                                    example_usage=f"curl -X {method} http://localhost:8000{route_path}",
+                                    tags=["api", "openapi", method.lower()],
+                                )
+                            )
+                            ep_node = GraphNode(
+                                id=f"endpoint:{skill_id}",
+                                label=f"{method} {route_path}",
+                                type=NodeType.ENDPOINT,
+                                file_path=rel_path,
+                                description=str(summary).strip().splitlines()[0],
+                            )
+                            nodes.append(ep_node)
         except Exception:
             pass
         return skills, nodes, edges

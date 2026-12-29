@@ -283,6 +283,9 @@ class ProjectAnalyzer:
         health = engine.compute_health_report(all_skills, clusters, cycles)
         orphan_files = engine.detect_orphan_files()
         coupling_metrics = engine.compute_coupling_metrics()
+        untested_modules = engine.detect_untested_modules()
+        hotspots = engine.detect_hotspots()
+        self.last_engine = engine
 
         # Determine clean project name without exposing host directory names
         proj_name = self.target_dir.name or "Project"
@@ -337,6 +340,8 @@ class ProjectAnalyzer:
             health=health,
             orphan_files=orphan_files,
             coupling_metrics=coupling_metrics,
+            untested_modules=untested_modules,
+            hotspots=hotspots,
         )
 
     def _resolve_graph_symbols(
@@ -478,6 +483,8 @@ class ProjectAnalyzer:
                 "health": result.health.to_dict(),
                 "coupling_metrics": result.coupling_metrics,
                 "orphan_files": result.orphan_files,
+                "untested_modules": result.untested_modules,
+                "hotspots": result.hotspots,
                 "nodes": [n.to_dict() for n in result.nodes],
                 "edges": [e.to_dict() for e in result.edges],
                 "clusters": result.clusters,

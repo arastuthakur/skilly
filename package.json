@@ -1,6 +1,6 @@
 {
   "name": "skilly-ai",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Autonomous LLM-free project capability analyzer and interactive knowledge graph synthesizer.",
   "main": "bin/skilly-node.js",
   "bin": {

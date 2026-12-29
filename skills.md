@@ -1,6 +1,6 @@
 ---
 project: "skilly-ai"
-total_skills: 61
+total_skills: 72
 languages: ['PowerShell', 'Shell', 'HTML', 'Python', 'JavaScript']
 frameworks: ['Docker', 'Pytest']
 generator: "skilly (deterministic LLM-free AST analyzer)"
@@ -15,13 +15,13 @@ generator: "skilly (deterministic LLM-free AST analyzer)"
 | Metric | Count / Detail |
 | :--- | :--- |
 | **Architecture Health Grade** | `A+` (100/100 - Grade A+ (100/100): Acyclic architecture with high integrity.) |
-| **Primary Languages** | PowerShell (2 files), Shell (1 file), HTML (1 file), Python (33 files), JavaScript (1 file) |
+| **Primary Languages** | PowerShell (2 files), Shell (1 file), HTML (1 file), Python (36 files), JavaScript (1 file) |
 | **Frameworks / Tooling** | Docker, Pytest |
-| **Total Skills Cataloged** | `61` |
-| **Knowledge Graph Entities** | `238 nodes, 730 edges` |
+| **Total Skills Cataloged** | `72` |
+| **Knowledge Graph Entities** | `262 nodes, 831 edges` |
 | **Runnable Commands & Workflows** | `12` |
 | **API Endpoints** | `0` |
-| **Domain Services & Models** | `46` |
+| **Domain Services & Models** | `57` |
 
 ## Table of Contents
 - [1. Runnable Commands & CLI Workflows](#1-runnable-commands--cli-workflows)
@@ -43,7 +43,7 @@ generator: "skilly (deterministic LLM-free AST analyzer)"
 | **Script: skilly-node.js** | `CLI Command` | Executable project script at bin/skilly-node.js | `bin/skilly-node.js` | `node bin/skilly-node.js` |
 | **Script: skilly.ps1** | `CLI Command` | Executable project script at bin/skilly.ps1 | `bin/skilly.ps1` | `./bin/skilly.ps1` |
 | **Script: stress_test.py** | `CLI Command` | Executable project script at scripts/stress_test.py | `scripts/stress_test.py` | `python scripts/stress_test.py` |
-| **docker compose up** | `Workflow` | Start containerized services defined in docker-compose | `docker-compose.yml` | `docker compose up -d` |
+| **docker compose up** | `Workflow` | Start containerized services (skilly) | `docker-compose.yml` | `docker compose up -d` |
 | **docker build** | `Workflow` | Build Docker container image from Dockerfile | `Dockerfile` | `docker build -t app .` |
 | **npm run test** | `Workflow` | Run npm script 'test': `python -m pytest tests/ -v` | `package.json:scripts.test` | `npm test` |
 | **CI Workflow: Release to GitHub** | `Workflow` | GitHub Actions CI workflow defined in .github/workflows/release.yml | `.github/workflows/release.yml` | `gh workflow run release.yml` |
@@ -72,7 +72,7 @@ node bin/skilly-node.js
 # Executable project script at scripts/stress_test.py
 python scripts/stress_test.py
 
-# Start containerized services defined in docker-compose
+# Start containerized services (skilly)
 docker compose up -d
 
 # Build Docker container image from Dockerfile
@@ -126,7 +126,7 @@ result = instance.analyze(...)
 
 ### `ProjectAnalyzer.write_artifacts`
 - **Role**: Generates and writes artifacts selectively to the output directory.
-- **Location**: [`skilly_core/analyzer.py:436`](skilly_core/analyzer.py:436)
+- **Location**: [`skilly_core/analyzer.py:441`](skilly_core/analyzer.py:441)
 - **Signature**: `def write_artifacts(result: ProjectAnalysisResult, output_dir: Optional[Path | str], skills_file: str, graph_html_file: str, graph_json_file: str, graph_md_file: str, include_skills: bool, include_graph: bool, inject_ai: Optional[bool]) -> Dict[str, Path]`
 ```python
 from skilly_core.analyzer import ProjectAnalyzer
@@ -232,31 +232,93 @@ instance = KnowledgeGraphEngine(...)
 result = instance.compute_coupling_metrics(...)
 ```
 
-### `SkillCategory`
-- **Role**: Service / component 'SkillCategory'
-- **Location**: [`skilly_core/models.py:12`](skilly_core/models.py:12)
-- **Signature**: `class SkillCategory(str, Enum):`
+### `KnowledgeGraphEngine.resolve_node_ids`
+- **Role**: Resolve a node ID, file path, or symbol label to matching graph node IDs.
+- **Location**: [`skilly_core/graph_engine.py:319`](skilly_core/graph_engine.py:319)
+- **Signature**: `def resolve_node_ids(query: str) -> List[str]`
 ```python
-from skilly_core.models import SkillCategory
-instance = SkillCategory()
+from skilly_core.graph_engine import KnowledgeGraphEngine
+instance = KnowledgeGraphEngine(...)
+result = instance.resolve_node_ids(...)
 ```
 
-### `NodeType`
-- **Role**: Service / component 'NodeType'
-- **Location**: [`skilly_core/models.py:22`](skilly_core/models.py:22)
-- **Signature**: `class NodeType(str, Enum):`
+### `KnowledgeGraphEngine.compute_impact`
+- **Role**: Compute direct dependents, outbound dependencies, and transitive blast radius for a symbol or file.
+- **Location**: [`skilly_core/graph_engine.py:347`](skilly_core/graph_engine.py:347)
+- **Signature**: `def compute_impact(query: str, max_depth: int) -> Dict[str, Any]`
 ```python
-from skilly_core.models import NodeType
-instance = NodeType()
+from skilly_core.graph_engine import KnowledgeGraphEngine
+instance = KnowledgeGraphEngine(...)
+result = instance.compute_impact(...)
 ```
 
-### `EdgeType`
-- **Role**: Service / component 'EdgeType'
-- **Location**: [`skilly_core/models.py:34`](skilly_core/models.py:34)
-- **Signature**: `class EdgeType(str, Enum):`
+### `KnowledgeGraphEngine.find_dependency_path`
+- **Role**: Find shortest dependency path between two symbols or files.
+- **Location**: [`skilly_core/graph_engine.py:409`](skilly_core/graph_engine.py:409)
+- **Signature**: `def find_dependency_path(source_query: str, target_query: str) -> Dict[str, Any]`
 ```python
-from skilly_core.models import EdgeType
-instance = EdgeType()
+from skilly_core.graph_engine import KnowledgeGraphEngine
+instance = KnowledgeGraphEngine(...)
+result = instance.find_dependency_path(...)
+```
+
+### `KnowledgeGraphEngine.detect_untested_modules`
+- **Role**: Identify source files that are not imported or exercised by any test file.
+- **Location**: [`skilly_core/graph_engine.py:461`](skilly_core/graph_engine.py:461)
+- **Signature**: `def detect_untested_modules() -> List[str]`
+```python
+from skilly_core.graph_engine import KnowledgeGraphEngine
+instance = KnowledgeGraphEngine(...)
+result = instance.detect_untested_modules(...)
+```
+
+### `KnowledgeGraphEngine.detect_hotspots`
+- **Role**: Identify architectural risk hotspots combining PageRank centrality, coupling, and complexity.
+- **Location**: [`skilly_core/graph_engine.py:516`](skilly_core/graph_engine.py:516)
+- **Signature**: `def detect_hotspots(top_n: int) -> List[Dict[str, Any]]`
+```python
+from skilly_core.graph_engine import KnowledgeGraphEngine
+instance = KnowledgeGraphEngine(...)
+result = instance.detect_hotspots(...)
+```
+
+### `SkillyMCPServer`
+- **Role**: Deterministic JSON-RPC 2.0 MCP server backed by Skilly's ProjectAnalyzer.
+- **Location**: [`skilly_core/mcp_server.py:84`](skilly_core/mcp_server.py:84)
+- **Signature**: `class SkillyMCPServer():`
+```python
+from skilly_core.mcp_server import SkillyMCPServer
+instance = SkillyMCPServer()
+```
+
+### `SkillyMCPServer.call_tool`
+- **Role**: Execute an MCP tool call and return structured JSON result.
+- **Location**: [`skilly_core/mcp_server.py:98`](skilly_core/mcp_server.py:98)
+- **Signature**: `def call_tool(name: str, arguments: Optional[Dict[str, Any]]) -> Dict[str, Any]`
+```python
+from skilly_core.mcp_server import SkillyMCPServer
+instance = SkillyMCPServer(...)
+result = instance.call_tool(...)
+```
+
+### `SkillyMCPServer.handle_message`
+- **Role**: Process a single JSON-RPC 2.0 request and return response dict (or None for notifications).
+- **Location**: [`skilly_core/mcp_server.py:161`](skilly_core/mcp_server.py:161)
+- **Signature**: `def handle_message(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]`
+```python
+from skilly_core.mcp_server import SkillyMCPServer
+instance = SkillyMCPServer(...)
+result = instance.handle_message(...)
+```
+
+### `SkillyMCPServer.serve_stdio`
+- **Role**: Run blocking JSON-RPC 2.0 loop over stdin/stdout (newline-delimited JSON).
+- **Location**: [`skilly_core/mcp_server.py:214`](skilly_core/mcp_server.py:214)
+- **Signature**: `def serve_stdio(stdin: Optional[TextIO], stdout: Optional[TextIO]) -> None`
+```python
+from skilly_core.mcp_server import SkillyMCPServer
+instance = SkillyMCPServer(...)
+result = instance.serve_stdio(...)
 ```
 
 ### `BaseExtractor`
@@ -411,6 +473,25 @@ instance = HTMLVisualizer(...)
 result = instance.generate(...)
 ```
 
+### `SARIFGenerator`
+- **Role**: Generates SARIF v2.1.0 JSON reports from ProjectAnalysisResult.
+- **Location**: [`skilly_core/generators/sarif_generator.py:46`](skilly_core/generators/sarif_generator.py:46)
+- **Signature**: `class SARIFGenerator():`
+```python
+from skilly_core.generators.sarif_generator import SARIFGenerator
+instance = SARIFGenerator()
+```
+
+### `SARIFGenerator.generate`
+- **Role**: Function `SARIFGenerator.generate` in skilly_core/generators/sarif_generator.py
+- **Location**: [`skilly_core/generators/sarif_generator.py:49`](skilly_core/generators/sarif_generator.py:49)
+- **Signature**: `def generate(result: ProjectAnalysisResult) -> str`
+```python
+from skilly_core.generators.sarif_generator import SARIFGenerator
+instance = SARIFGenerator(...)
+result = instance.generate(...)
+```
+
 ### `SkillsGenerator`
 - **Role**: Generates skills.md and skills.json documentation from extracted project analysis.
 - **Location**: [`skilly_core/generators/skills_generator.py:14`](skilly_core/generators/skills_generator.py:14)
@@ -432,7 +513,7 @@ result = instance.generate_json(...)
 
 ### `SkillsGenerator.generate`
 - **Role**: Function `SkillsGenerator.generate` in skilly_core/generators/skills_generator.py
-- **Location**: [`skilly_core/generators/skills_generator.py:33`](skilly_core/generators/skills_generator.py:33)
+- **Location**: [`skilly_core/generators/skills_generator.py:35`](skilly_core/generators/skills_generator.py:35)
 - **Signature**: `def generate(result: ProjectAnalysisResult) -> str`
 ```python
 from skilly_core.generators.skills_generator import SkillsGenerator
@@ -461,7 +542,7 @@ result = instance.build_directive(...)
 
 ### `AIInjector.inject_all`
 - **Role**: Inject Skilly context into all enabled AI coding assistants.
-- **Location**: [`skilly_core/injectors/ai_injector.py:104`](skilly_core/injectors/ai_injector.py:104)
+- **Location**: [`skilly_core/injectors/ai_injector.py:105`](skilly_core/injectors/ai_injector.py:105)
 - **Signature**: `def inject_all(target_dir: Path, result: ProjectAnalysisResult) -> Dict[str, Path]`
 ```python
 from skilly_core.injectors.ai_injector import AIInjector
@@ -474,6 +555,9 @@ result = instance.inject_all(...)
 | Model / Schema | Description | Location | Details |
 | :--- | :--- | :--- | :--- |
 | **`SkillyConfig`** | Production configuration options for Skilly. | `skilly_core/config.py:21` | `class SkillyConfig():` |
+| **`SkillCategory`** | Data model / schema 'SkillCategory' | `skilly_core/models.py:12` | `class SkillCategory(str, Enum):` |
+| **`NodeType`** | Data model / schema 'NodeType' | `skilly_core/models.py:22` | `class NodeType(str, Enum):` |
+| **`EdgeType`** | Data model / schema 'EdgeType' | `skilly_core/models.py:34` | `class EdgeType(str, Enum):` |
 | **`Skill`** | Data model / schema 'Skill' | `skilly_core/models.py:45` | `class Skill():` |
 | **`GraphNode`** | Data model / schema 'GraphNode' | `skilly_core/models.py:75` | `class GraphNode():` |
 | **`GraphEdge`** | Data model / schema 'GraphEdge' | `skilly_core/models.py:107` | `class GraphEdge():` |
@@ -525,21 +609,21 @@ The following components exhibit the highest architectural centrality (PageRank 
 
 | Rank | Component / Symbol | Type | Centrality Score | Inbound Deps | Outbound Calls | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| #1 | **`GraphNode`** | `data_model` | `0.03157747679228528` | `38` | `1` | Class GraphNode (base) |
-| #2 | **`GraphNode.to_dict`** | `function` | `0.0293781634462764` | `2` | `0` | Function GraphNode.to_dict |
-| #3 | **`Skill`** | `data_model` | `0.02664905226219793` | `32` | `1` | Class Skill (base) |
-| #4 | **`Skill.to_dict`** | `function` | `0.025188455484111163` | `2` | `0` | Function Skill.to_dict |
-| #5 | **`GraphEdge`** | `data_model` | `0.023706546446410272` | `25` | `1` | Class GraphEdge (base) |
-| #6 | **`GraphEdge.to_dict`** | `function` | `0.02268817662095209` | `2` | `0` | Function GraphEdge.to_dict |
-| #7 | **`ProjectAnalyzer.analyze`** | `function` | `0.017393767003753988` | `20` | `19` | Runs all extractors and graph algorithms to produce ProjectAnalysisResult. |
-| #8 | **`ManifestExtractor._rel`** | `function` | `0.017163190481313186` | `23` | `0` | Function ManifestExtractor._rel |
-| #9 | **`ProjectAnalyzer`** | `class` | `0.01635468545219789` | `20` | `8` | Orchestrates whole-project capability extraction and knowledge graph synthesis. |
-| #10 | **`ProjectAnalyzer.scan_files`** | `function` | `0.009157167262279681` | `6` | `2` | Walks the directory and collects all relevant source and manifest files. |
-| #11 | **`models.py`** | `file` | `0.008206907512904406` | `19` | `19` | Python source file models.py |
-| #12 | **`SkillyConfig.from_dict`** | `function` | `0.008185914154736709` | `3` | `0` | Function SkillyConfig.from_dict |
-| #13 | **`main`** | `function` | `0.008131811271033768` | `4` | `8` | Function main |
-| #14 | **`ProjectAnalyzer._load_gitignore`** | `function` | `0.00791625066249666` | `3` | `0` | Function ProjectAnalyzer._load_gitignore |
-| #15 | **`ProjectAnalyzer._is_ignored`** | `function` | `0.00791625066249666` | `3` | `0` | Function ProjectAnalyzer._is_ignored |
+| #1 | **`GraphNode`** | `data_model` | `0.0287897294980542` | `39` | `1` | Class GraphNode (base) |
+| #2 | **`GraphNode.to_dict`** | `function` | `0.026743150624886913` | `2` | `0` | Function GraphNode.to_dict |
+| #3 | **`Skill`** | `data_model` | `0.02439476581941945` | `33` | `1` | Class Skill (base) |
+| #4 | **`ProjectAnalyzer.analyze`** | `function` | `0.023325586376312577` | `26` | `21` | Runs all extractors and graph algorithms to produce ProjectAnalysisResult. |
+| #5 | **`Skill.to_dict`** | `function` | `0.023007214540174088` | `2` | `0` | Function Skill.to_dict |
+| #6 | **`GraphEdge`** | `data_model` | `0.021703707186434575` | `25` | `1` | Class GraphEdge (base) |
+| #7 | **`GraphEdge.to_dict`** | `function` | `0.020720324072612904` | `2` | `0` | Function GraphEdge.to_dict |
+| #8 | **`ProjectAnalyzer`** | `class` | `0.018404299829263622` | `25` | `8` | Orchestrates whole-project capability extraction and knowledge graph synthesis. |
+| #9 | **`ManifestExtractor._rel`** | `function` | `0.01585329880767527` | `24` | `0` | Function ManifestExtractor._rel |
+| #10 | **`KnowledgeGraphEngine.resolve_node_ids`** | `function` | `0.009810099949243914` | `4` | `0` | Resolve a node ID, file path, or symbol label to matching graph node IDs. |
+| #11 | **`ProjectAnalyzer.scan_files`** | `function` | `0.008745891481960819` | `6` | `2` | Walks the directory and collects all relevant source and manifest files. |
+| #12 | **`SkillyConfig.from_dict`** | `function` | `0.008405764303983331` | `3` | `0` | Function SkillyConfig.from_dict |
+| #13 | **`SkillyConfig`** | `data_model` | `0.008167209121447978` | `13` | `3` | Production configuration options for Skilly. |
+| #14 | **`ProjectAnalyzer._load_gitignore`** | `function` | `0.007709999130978716` | `3` | `0` | Function ProjectAnalyzer._load_gitignore |
+| #15 | **`ProjectAnalyzer._is_ignored`** | `function` | `0.007709999130978716` | `3` | `0` | Function ProjectAnalyzer._is_ignored |
 
 ---
-*Generated autonomously by **Skilly v2.0.0** (Zero-LLM Architecture Synthesizer) • [PyPI](https://pypi.org/project/skilly-ai/) • [GitHub](https://github.com/arastuthakur/skilly)*
+*Generated autonomously by **Skilly v2.1.0** (Zero-LLM Architecture Synthesizer) • [PyPI](https://pypi.org/project/skilly-ai/) • [GitHub](https://github.com/arastuthakur/skilly)*

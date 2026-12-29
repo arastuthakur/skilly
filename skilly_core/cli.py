@@ -103,6 +103,37 @@ def main(args: Optional[list] = None):
         help="Initialize a starter .skilly.json configuration file in the target directory",
     )
     parser.add_argument(
+        "--mcp",
+        action="store_true",
+        help="Start a zero-dependency stdio MCP (Model Context Protocol) server for AI coding agents",
+    )
+    parser.add_argument(
+        "--impact",
+        dest="impact_target",
+        default=None,
+        help="Compute direct dependents and transitive blast radius for a symbol or file",
+    )
+    parser.add_argument(
+        "--query",
+        dest="query_text",
+        default=None,
+        help="Search extracted skills and capabilities by keyword",
+    )
+    parser.add_argument(
+        "--path",
+        nargs=2,
+        metavar=("SOURCE", "TARGET"),
+        dest="path_pair",
+        default=None,
+        help="Trace shortest dependency path between two symbols or files",
+    )
+    parser.add_argument(
+        "--sarif",
+        dest="sarif_path",
+        default=None,
+        help="Write a SARIF v2.1.0 diagnostics report to the specified file path",
+    )
+    parser.add_argument(
         "-c",
         "--config",
         dest="config_path",
@@ -241,7 +272,15 @@ def main(args: Optional[list] = None):
     if parsed_args.ai_targets:
         config.ai_targets = [t.strip() for t in parsed_args.ai_targets.split(",")]
 
-    if not parsed_args.quiet and not parsed_args.json_summary:
+    # Handle --mcp stdio server mode before printing any banners to stdout
+    if parsed_args.mcp:
+        from skilly_core.mcp_server import SkillyMCPServer
+        SkillyMCPServer(target_path, config=config).serve_stdio()
+        return
+
+    is_query_mode = bool(parsed_args.impact_target or parsed_args.query_text or parsed_args.path_pair)
+
+    if not parsed_args.quiet and not parsed_args.json_summary and not is_query_mode:
         print_banner()
         if HAVE_RICH:
             console.print(f"[bold green][*] Analyzing project:[/bold green] [yellow]{target_path}[/yellow]")
@@ -251,7 +290,7 @@ def main(args: Optional[list] = None):
     # Run analysis with config
     analyzer = ProjectAnalyzer(target_path, config=config)
 
-    if HAVE_RICH and not parsed_args.quiet:
+    if HAVE_RICH and not parsed_args.quiet and not parsed_args.json_summary and not is_query_mode:
         with Progress(
             SpinnerColumn(style="cyan"),
             TextColumn("[progress.description]{task.description}"),
@@ -262,6 +301,52 @@ def main(args: Optional[list] = None):
             progress.update(task, description="Building knowledge graph & PageRank topology...")
     else:
         result = analyzer.analyze()
+
+    # Handle read-only query modes (--impact, --query, --path)
+    if is_query_mode:
+        engine = getattr(analyzer, "last_engine", None)
+        if parsed_args.impact_target:
+            impact = engine.compute_impact(parsed_args.impact_target) if engine else {"found": False}
+            if parsed_args.json_summary:
+                print(json.dumps(impact, indent=2))
+            elif not impact.get("found"):
+                print(f"No symbol or file matched '{parsed_args.impact_target}'.")
+            else:
+                node = impact["node"]
+                print(f"Impact Analysis for {node['label']} ({node['id']}):")
+                print(f"  PageRank: {node['importance_score']} | Betweenness: {node.get('betweenness_centrality', 0)}")
+                print(f"  Direct Inbound ({len(impact['direct_inbound'])}): {', '.join(x['label'] for x in impact['direct_inbound'][:10]) or 'None'}")
+                print(f"  Direct Outbound ({len(impact['direct_outbound'])}): {', '.join(x['label'] for x in impact['direct_outbound'][:10]) or 'None'}")
+                print(f"  Transitive Blast Radius: {impact['blast_radius_count']} upstream nodes")
+                for item in impact["blast_radius"][:15]:
+                    print(f"    [hop {item['hops']}] {item['label']} ({item['id']})")
+            return
+
+        if parsed_args.query_text:
+            q = parsed_args.query_text.lower().strip()
+            matches = [
+                s.to_dict() for s in result.skills
+                if q in " ".join([s.id, s.name, s.description, s.location, " ".join(s.tags)]).lower()
+            ]
+            if parsed_args.json_summary:
+                print(json.dumps({"query": parsed_args.query_text, "count": len(matches), "skills": matches}, indent=2))
+            else:
+                print(f"Found {len(matches)} skills matching '{parsed_args.query_text}':")
+                for m in matches[:25]:
+                    print(f"  * [{m['category']}] {m['name']} ({m['location']}) - {m['description']}")
+            return
+
+        if parsed_args.path_pair:
+            src, dst = parsed_args.path_pair
+            path_res = engine.find_dependency_path(src, dst) if engine else {"found": False}
+            if parsed_args.json_summary:
+                print(json.dumps(path_res, indent=2))
+            elif not path_res.get("found"):
+                print(f"No directed dependency path found from '{src}' to '{dst}'.")
+            else:
+                chain = " -> ".join(f"{step['label']} ({step['edge_to_next']})" if step["edge_to_next"] else step["label"] for step in path_res["path"])
+                print(f"Shortest Path ({path_res['hops']} hops): {chain}")
+            return
 
     # Compute optional architectural diff against baseline BEFORE overwriting artifacts
     diff_report: Optional[Dict[str, Any]] = None
@@ -277,6 +362,13 @@ def main(args: Optional[list] = None):
         written = analyzer.write_artifacts(result, output_dir=out_dir, include_skills=False, include_graph=True)
     else:
         written = analyzer.write_artifacts(result, output_dir=out_dir, include_skills=True, include_graph=True)
+
+    if parsed_args.sarif_path:
+        from skilly_core.generators.sarif_generator import SARIFGenerator
+        sarif_out = Path(parsed_args.sarif_path).resolve()
+        sarif_out.parent.mkdir(parents=True, exist_ok=True)
+        sarif_out.write_text(SARIFGenerator().generate(result), encoding="utf-8")
+        written["sarif"] = sarif_out
 
     core_artifacts = {k: v for k, v in written.items() if not k.startswith("ai:")}
     ai_artifacts = {k[3:]: v for k, v in written.items() if k.startswith("ai:")}
@@ -308,6 +400,8 @@ def main(args: Optional[list] = None):
                 cm = result.coupling_metrics or {}
                 table.add_row("Coupling Density", f"{cm.get('density', 0)} (avg fan-in {cm.get('avg_fan_in', 0)}, fan-out {cm.get('avg_fan_out', 0)})")
                 table.add_row("Orphan Source Files", f"{len(result.orphan_files)}")
+                table.add_row("Untested Modules", f"{len(result.untested_modules)}")
+                table.add_row("Risk Hotspots", f"{len(result.hotspots)}")
 
             console.print(table)
 
@@ -355,6 +449,8 @@ def main(args: Optional[list] = None):
             "health": result.health.to_dict(),
             "coupling_metrics": result.coupling_metrics,
             "orphan_files": result.orphan_files,
+            "untested_modules": result.untested_modules,
+            "hotspots": result.hotspots,
             "artifacts": {k: str(v) for k, v in written.items()},
         }
         if diff_report is not None:

@@ -23,6 +23,7 @@ class HTMLVisualizer:
             "summary": summary_data,
             "health": result.health.to_dict(),
             "circular_dependencies": result.circular_dependencies,
+            "hotspots": result.hotspots,
             "nodes": nodes_data,
             "edges": edges_data,
             "clusters": clusters_data,
@@ -436,7 +437,7 @@ class HTMLVisualizer:
     <div class="hud-card">
       <div class="project-title">
         <span>{result.summary.name}</span>
-        <span class="badge">Skilly v2.0</span>
+        <span class="badge">Skilly v2.1</span>
         <span class="badge" style="background:rgba(255,255,255,0.06);color:{grade_color};border-color:{grade_color};">Health {health.grade} ({health.score}/100)</span>
         {cycle_badge}
       </div>
@@ -466,7 +467,7 @@ class HTMLVisualizer:
       <button class="btn" id="exportPngBtn">Export PNG</button>
       <button class="btn" id="soundBtn">Audio: Off</button>
       <div class="hud-author-badge">
-        <span><strong>Skilly v2.0</strong></span>
+        <span><strong>Skilly v2.1</strong></span>
         <span>•</span>
         <a href="https://pypi.org/project/skilly-ai/" target="_blank">PyPI</a>
         <span>•</span>
@@ -492,7 +493,10 @@ class HTMLVisualizer:
       <span class="node-type-badge" id="sideTypeBadge">Function</span>
       <h2 class="node-title" id="sideTitle">Symbol Name</h2>
       <div class="node-path" id="sidePath">src/core/example.py:42</div>
-      <button class="focus-btn" id="focusIsoBtn">Focus Neighborhood Sub-Graph</button>
+      <div style="display:flex;gap:6px;">
+        <button class="focus-btn" id="focusIsoBtn">Focus Sub-Graph</button>
+        <button class="focus-btn" id="blastBtn" style="background:rgba(244,63,94,0.14);border-color:rgba(244,63,94,0.45);color:#fb7185;">Blast Radius (<span id="blastCount">0</span>)</button>
+      </div>
     </div>
 
     <div class="metric-grid">
@@ -992,7 +996,11 @@ class HTMLVisualizer:
       document.getElementById('sideDesc').textContent = n.description || n.metadata?.signature || 'No docstring or signature available.';
 
       const focusBtn = document.getElementById('focusIsoBtn');
-      focusBtn.textContent = (isolatedNeighborhood && isolatedNeighborhood.has(n.id)) ? "Exit Sub-Graph Focus" : "Focus Neighborhood Sub-Graph";
+      focusBtn.textContent = (isolatedNeighborhood && isolatedNeighborhood.has(n.id)) ? "Exit Sub-Graph" : "Focus Sub-Graph";
+
+      // Compute transitive upstream blast radius via BFS on inbound edges
+      const blastSet = computeBlastRadius(n.id, 4);
+      document.getElementById('blastCount').textContent = Math.max(0, blastSet.size - 1);
 
       // Inbound List
       const inbound = inboundMap.get(n.id) || [];
@@ -1027,11 +1035,28 @@ class HTMLVisualizer:
       isolatedNeighborhood = null;
     }};
 
+    function computeBlastRadius(startId, maxDepth = 4) {{
+      const visited = new Set([startId]);
+      const queue = [[startId, 0]];
+      while (queue.length > 0) {{
+        const [curr, depth] = queue.shift();
+        if (depth >= maxDepth) continue;
+        const inb = inboundMap.get(curr) || [];
+        for (const e of inb) {{
+          if (!visited.has(e.source)) {{
+            visited.add(e.source);
+            queue.push([e.source, depth + 1]);
+          }}
+        }}
+      }}
+      return visited;
+    }}
+
     // Neighborhood Isolation Button
     document.getElementById('focusIsoBtn').onclick = () => {{
       if (isolatedNeighborhood) {{
         isolatedNeighborhood = null;
-        document.getElementById('focusIsoBtn').textContent = "Focus Neighborhood Sub-Graph";
+        document.getElementById('focusIsoBtn').textContent = "Focus Sub-Graph";
       }} else if (selectedNode) {{
         const isoSet = new Set([selectedNode.id]);
         const inb = inboundMap.get(selectedNode.id) || [];
@@ -1039,9 +1064,16 @@ class HTMLVisualizer:
         inb.forEach(e => isoSet.add(e.source));
         outb.forEach(e => isoSet.add(e.target));
         isolatedNeighborhood = isoSet;
-        document.getElementById('focusIsoBtn').textContent = "Exit Sub-Graph Focus";
+        document.getElementById('focusIsoBtn').textContent = "Exit Sub-Graph";
       }}
       playTone(720, 0.08);
+    }};
+
+    document.getElementById('blastBtn').onclick = () => {{
+      if (!selectedNode) return;
+      isolatedNeighborhood = computeBlastRadius(selectedNode.id, 4);
+      document.getElementById('focusIsoBtn').textContent = "Exit Sub-Graph";
+      playTone(780, 0.09);
     }};
 
     // Search Autocomplete

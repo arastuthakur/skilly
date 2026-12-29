@@ -23,6 +23,8 @@ class SkillsGenerator:
             "health": result.health.to_dict(),
             "coupling_metrics": result.coupling_metrics,
             "orphan_files": result.orphan_files,
+            "untested_modules": result.untested_modules,
+            "hotspots": result.hotspots,
             "circular_dependencies": result.circular_dependencies,
             "hubs": [h.to_dict() for h in result.hubs],
             "clusters": result.clusters,

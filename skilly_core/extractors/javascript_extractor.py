@@ -272,6 +272,41 @@ class JavaScriptExtractor(BaseExtractor):
             nodes.append(ep_node)
             edges.append(GraphEdge(source=file_node_id, target=ep_node.id, type=EdgeType.EXPOSES))
 
+        # NestJS decorators: @Controller('users') + @Get('me')
+        ctrl_match = re.search(r"@Controller\(\s*['\"]([^'\"]*)['\"]\s*\)", content)
+        if ctrl_match or re.search(r"@(Get|Post|Put|Delete|Patch)\s*\(", content):
+            ctrl_prefix = ("/" + ctrl_match.group(1).strip("/")) if (ctrl_match and ctrl_match.group(1).strip("/")) else ""
+            nest_pattern = re.compile(r"@(Get|Post|Put|Delete|Patch)\s*\(\s*(?:['\"]([^'\"]*)['\"])?\s*\)")
+            for match in nest_pattern.finditer(content):
+                method = match.group(1).upper()
+                sub = (match.group(2) or "").strip("/")
+                route_path = f"{ctrl_prefix}/{sub}" if sub else (ctrl_prefix or "/")
+                line_num = content[: match.start()].count("\n") + 1
+                skill_id = f"nest_api:{method}:{route_path}"
+                skills.append(
+                    Skill(
+                        id=skill_id,
+                        name=f"API: {method} {route_path}",
+                        category=SkillCategory.API_ENDPOINT,
+                        description=f"NestJS endpoint handler for {method} {route_path}",
+                        location=f"{rel_path}:{line_num}",
+                        signature=f"@{method.capitalize()}('{sub}')",
+                        example_usage=f"curl -X {method} http://localhost:3000{route_path}",
+                        tags=["api", "nestjs", method.lower()],
+                        metadata={"framework": "nestjs", "method": method, "path": route_path},
+                    )
+                )
+                ep_node = GraphNode(
+                    id=f"endpoint:{skill_id}",
+                    label=f"{method} {route_path}",
+                    type=NodeType.ENDPOINT,
+                    file_path=rel_path,
+                    line=line_num,
+                    description=f"NestJS endpoint {method} {route_path}",
+                )
+                nodes.append(ep_node)
+                edges.append(GraphEdge(source=file_node_id, target=ep_node.id, type=EdgeType.EXPOSES))
+
         return skills, nodes, edges
 
     def _extract_exported_functions(
@@ -292,13 +327,17 @@ class JavaScriptExtractor(BaseExtractor):
         arrow_pattern = re.compile(
             r"(?:\/\*\*([\s\S]*?)\*\/[\s\n]*)?export\s+const\s+([a-zA-Z0-9_$]+)\s*=\s*(?:async\s*)?\(([^)]*)\)\s*=>"
         )
+        cjs_pattern = re.compile(
+            r"(?:\/\*\*([\s\S]*?)\*\/[\s\n]*)?(?:module\.)?exports\.([a-zA-Z0-9_$]+)\s*=\s*(?:async\s*)?(?:function\s*\(([^)]*)\)|\(([^)]*)\)\s*=>)"
+        )
 
-        matches = list(fn_pattern.finditer(content)) + list(arrow_pattern.finditer(content))
+        raw_matches = (
+            [(m, m.group(1) or "", m.group(2), m.group(3) or "") for m in fn_pattern.finditer(content)]
+            + [(m, m.group(1) or "", m.group(2), m.group(3) or "") for m in arrow_pattern.finditer(content)]
+            + [(m, m.group(1) or "", m.group(2), (m.group(3) or m.group(4) or "")) for m in cjs_pattern.finditer(content)]
+        )
 
-        for match in matches:
-            jsdoc_raw = match.group(1) or ""
-            fn_name = match.group(2)
-            params_raw = match.group(3)
+        for match, jsdoc_raw, fn_name, params_raw in raw_matches:
             line_num = content[: match.start()].count("\n") + 1
 
             if fn_name.startswith("_") or is_test:

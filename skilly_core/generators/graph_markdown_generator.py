@@ -97,6 +97,26 @@ class GraphMarkdownGenerator:
             lines.append(f"| #{idx} | `{hub.label}` | `{hub.type.value}` | `{score_fmt}` | `{betw_fmt}` | `{hub.in_degree}` | `{hub.out_degree}` | {impact} |")
         lines.append("")
 
+        if result.hotspots:
+            lines.append("## Architectural Risk Hotspots (Complexity x Centrality)\n")
+            lines.append("| Symbol | Type | Location | Complexity | Risk Score | In-Degree | Out-Degree |")
+            lines.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
+            for hs in result.hotspots[:10]:
+                loc = hs.get("file_path") or "-"
+                lines.append(
+                    f"| `{hs['label']}` | `{hs['type']}` | `{loc}` | `{hs['complexity']}` | `{hs['risk_score']}` | `{hs['in_degree']}` | `{hs['out_degree']}` |"
+                )
+            lines.append("")
+
+        if result.untested_modules:
+            lines.append("## Untested Source Modules\n")
+            lines.append("Source files not currently imported or exercised by detected test suites:\n")
+            for um in result.untested_modules[:20]:
+                lines.append(f"- `{um}`")
+            if len(result.untested_modules) > 20:
+                lines.append(f"- _...and {len(result.untested_modules) - 20} more_")
+            lines.append("")
+
         # Detailed Relationships Breakdown
         lines.append("## Relationship Types Distribution\n")
         edge_types_count = {}
